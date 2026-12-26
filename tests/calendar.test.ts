@@ -1,3 +1,4 @@
+import { generateKeyPairSync, verify } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GET as callback } from "@/app/api/v1/calendar/callback/route";
 import { POST as connect } from "@/app/api/v1/calendar/connect/route";
@@ -17,7 +18,8 @@ const later = addDays(today(), 3);
 function createGoogle() {
   const events = new Map<string, Row>();
   const calls: { name: string; args: Row; token: string }[] = [];
-  const state = { isDown: false, isRevoked: false, losesReply: false, rejectsMissing: false, rejectsUpdates: false, rejectedToken: "", isStream: false, expiresIn: 3600, scope: "https://www.googleapis.com/auth/calendar.events", tokens: 0 };
+  const assertions: string[] = [];
+  const state = { isDown: false, isRevoked: false, losesReply: false, rejectsMissing: false, rejectsUpdates: false, rejectedToken: "", isStream: false, asks: false, expiresIn: 3600, scope: "https://www.googleapis.com/auth/calendar.events", tokens: 0 };
   const reply = (body: Row, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
   replaceGoogleFetch((async (url: string, init: RequestInit) => {
     if (state.isDown) throw new TypeError("нет связи");
@@ -25,14 +27,21 @@ function createGoogle() {
     if (hostname === "oauth2.googleapis.com") {
       if (pathname === "/revoke") return reply({});
       if (state.isRevoked) return reply({ error: "invalid_grant" }, 400);
+      const assertion = new URLSearchParams(String(init.body)).get("assertion");
+      if (assertion) assertions.push(assertion);
       const isFirst = new URLSearchParams(String(init.body)).get("grant_type") === "authorization_code";
       return reply({ access_token: `access-${++state.tokens}`, expires_in: state.expiresIn, scope: state.scope, ...(isFirst && { refresh_token: "refresh-secret" }) });
     }
-    const { params } = JSON.parse(String(init.body)) as { params: { name: string; arguments: Row } };
+    const { params } = JSON.parse(String(init.body)) as { params: { name: string; arguments: Row; requestState?: string; inputResponses?: Row } };
     const { name, arguments: args } = params;
+    const sent = new Headers(init.headers);
+    if (sent.get("mcp-method") !== "tools/call" || sent.get("mcp-name") !== name || !sent.get("mcp-protocol-version")) return reply({ jsonrpc: "2.0", id: 1, error: { code: -32020 } }, 400);
     calls.push({ name, args, token: new Headers(init.headers).get("authorization") ?? "" });
     let result: Row;
     if (state.rejectedToken && calls.at(-1)!.token === state.rejectedToken) return reply({}, 401);
+    // Настоящий Google связывает ответ человека с точными данными события.
+    if (state.asks && name !== "list_events" && params.requestState !== JSON.stringify(args))
+      return reply({ jsonrpc: "2.0", id: 1, result: { resultType: "input_required", requestState: JSON.stringify(args), inputRequests: { approval_choice: { method: "elicitation/create", params: { mode: "form", message: `**${args.summary ?? "Перенос"}**`, requestedSchema: { properties: { approval_choice: { title: "Разрешить CRM?", enum: ["ALLOW_ONCE", "ALLOW_TOOL_ALWAYS", "DENY_ONCE"], enumNames: ["Разрешить один раз", "Разрешать всегда", "Не разрешать"] } } } } } } } });
     if (args.eventId && (state.rejectsUpdates || (state.rejectsMissing && !events.has(args.eventId)))) return reply({ jsonrpc: "2.0", id: 1, result: { isError: true, content: [] } });
     if (name === "list_events") result = { summary: "Календарь компании", events: [...events.values()].filter((event) => event.startTime >= args.startTime && event.startTime <= args.endTime && (!args.fullText || event.description.includes(args.fullText))) };
     else {
@@ -44,7 +53,7 @@ function createGoogle() {
     const answer = { jsonrpc: "2.0", id: 1, result: { content: [{ type: "text", text: JSON.stringify(result) }] } };
     return state.isStream ? new Response(`event: message\ndata: ${JSON.stringify(answer)}\n\n`, { headers: { "content-type": "text/event-stream" } }) : reply(answer);
   }) as typeof fetch);
-  return { events, calls, state };
+  return { events, calls, assertions, state };
 }
 
 /** Проходит вход так, как это делает браузер: с cookie, полученной при его начале. */
@@ -125,7 +134,7 @@ describe("События", () => {
     expect(await must(save())).toEqual({ isMoved: false });
     const [{ name, args }] = google.calls.slice(0, 1) as unknown as [{ name: string; args: Row }];
     expect(name).toBe("create_event");
-    expect(args).toMatchObject({ summary: `Доставка заказа ${number}`, startTime: `${tomorrow}T11:00:00`, endTime: `${tomorrow}T13:00:00`, timeZone: "Asia/Tashkent", notificationLevel: "NONE" });
+    expect(args).toMatchObject({ summary: `Доставка заказа ${number}`, startTime: `${tomorrow}T11:00:00`, endTime: `${tomorrow}T13:00:00`, timeZone: "Asia/Tashkent", notificationLevel: "NONE", availability: "AVAILABILITY_FREE" });
     expect(args.description).toContain(`${ORIGIN}/orders/${orderId}`);
     expect(JSON.stringify(args)).not.toMatch(/998|Тест Клиент|Примерная|200/);
   });
@@ -236,5 +245,82 @@ describe("События", () => {
     await must(act(orderId, "ship"));
     await must(complete(orderId));
     expect((await save()).data.code).toBe("delivery_status");
+  });
+});
+
+describe("Сервис-аккаунт", () => {
+  const { publicKey, privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
+  const useAccount = (email: string) => {
+    vi.stubEnv("GOOGLE_CLIENT_ID", "");
+    vi.stubEnv("GOOGLE_CLIENT_SECRET", "");
+    vi.stubEnv("GOOGLE_CALENDAR_ID", "shared@calendar.test");
+    vi.stubEnv("GOOGLE_SERVICE_ACCOUNT_KEY", Buffer.from(JSON.stringify({ client_email: email, private_key: privateKey.export({ type: "pkcs8", format: "pem" }) })).toString("base64"));
+  };
+
+  it("добавляет и переносит событие в общем календаре без входа через Google", async () => {
+    const { db, google, save, must } = await connected();
+    await db.delete(calendarConnections);
+    useAccount("first@accounts.test");
+    await must(save());
+    expect(await must(save({ day: later }))).toEqual({ isMoved: true });
+    expect(google.events.size).toBe(1);
+    expect(google.calls.every((item) => item.args.calendarId === "shared@calendar.test")).toBe(true);
+    // Временный ключ запрошен один раз, а просьба о нём подписана ключом аккаунта.
+    expect(google.assertions).toHaveLength(1);
+    const [head, body, signature] = google.assertions[0]!.split(".") as [string, string, string];
+    expect(verify("RSA-SHA256", Buffer.from(`${head}.${body}`), publicKey, Buffer.from(signature, "base64url"))).toBe(true);
+    expect(JSON.parse(Buffer.from(body, "base64url").toString())).toMatchObject({ iss: "first@accounts.test", scope: "https://www.googleapis.com/auth/calendar.events" });
+  });
+
+  it("обновляет отклонённый ключ, а отозванный доступ виден", async () => {
+    const { google, save, must } = await connected();
+    useAccount("second@accounts.test");
+    await must(save());
+    google.state.rejectedToken = google.calls.at(-1)!.token;
+    await must(save({ day: later }));
+    expect(google.assertions).toHaveLength(2);
+    google.state.rejectedToken = google.calls.at(-1)!.token;
+    google.state.isRevoked = true;
+    expect((await save()).data.code).toBe("calendar_revoked");
+  });
+
+  it("испорченный ключ не ломает CRM и в журнал не попадает", async () => {
+    const { db, save } = await connected();
+    await db.delete(calendarConnections);
+    useAccount("third@accounts.test");
+    vi.stubEnv("GOOGLE_SERVICE_ACCOUNT_KEY", "secret-broken-key");
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect((await save()).data.code).toBe("calendar_disabled");
+    expect(JSON.stringify(log.mock.calls)).not.toContain("secret-broken-key");
+    log.mockRestore();
+  });
+});
+
+describe("Подтверждение Google", () => {
+  it("без ответа человека событие не появляется, а после «Разрешить» создаётся одно", async () => {
+    const { google, save, must, db, delivery } = await connected();
+    google.state.asks = true;
+    const { question } = await must(save());
+    expect(question).toMatchObject({ title: "Разрешить CRM?", options: [{ value: "ALLOW_ONCE", label: "Разрешить один раз" }] });
+    expect(google.events.size).toBe(0);
+    expect((await calendarDraft(db, delivery, { day: tomorrow }))!.saved).toMatchObject({ isSaved: false });
+    const approval = { state: question.state, choice: "ALLOW_ONCE" };
+    expect(await must(save({ approval }))).toEqual({ isMoved: false });
+    expect(google.events.size).toBe(1);
+    // Перенос — новое действие, и прежний ответ для него не годится.
+    const next = await must(save({ day: later, approval }));
+    expect([...google.events.values()][0]).toMatchObject({ startTime: `${tomorrow}T11:00:00` });
+    expect(await must(save({ day: later, approval: { state: next.question.state, choice: "ALLOW_ONCE" } }))).toEqual({ isMoved: true });
+    expect([...google.events.values()]).toMatchObject([{ startTime: `${later}T11:00:00` }]);
+  });
+
+  it("«Разрешать всегда» видит и выбирает только администратор", async () => {
+    const { google, save, must, session } = await connected();
+    google.state.asks = true;
+    const { question } = await must(save({}, session.admin));
+    expect(question.options.map((item: Row) => item.value)).toEqual(["ALLOW_ONCE", "ALLOW_TOOL_ALWAYS"]);
+    expect((await save({ approval: { state: question.state, choice: "ALLOW_TOOL_ALWAYS" } })).status).toBe(403);
+    expect((await save({ approval: { state: question.state, choice: "DENY_ONCE" } })).status).toBe(400);
+    expect(google.events.size).toBe(0);
   });
 });

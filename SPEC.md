@@ -817,7 +817,9 @@ average_cost = (on_hand × average_cost + количество × закупоч
 **Правила**
 - CRM только готовит черновик. Событие создаётся после нажатия «Добавить» человеком с правом на эту запись.
 - В событии — тип, номер заказа и ссылка на CRM. Имени, телефона, адреса и сумм нет.
-- Один аккаунт компании подключает администратор через вход Google. Токены хранятся в зашифрованном виде, доступ можно отозвать в настройках.
+- Календарь один на всю компанию. Он подключается сервис-аккаунтом: ключ (`GOOGLE_SERVICE_ACCOUNT_KEY`) и адрес календаря (`GOOGLE_CALENDAR_ID`) лежат в `.env`, а владелец календаря открывает его для почты сервис-аккаунта. Доступ отзывается там же, в настройках календаря.
+- Запасной вариант — вход администратора через Google. Тогда токены хранятся в базе в зашифрованном виде и отзываются в настройках CRM.
+- Перед записью в общий календарь Google задаёт свой вопрос. CRM показывает его в том же окне и отправляет выбор человека, сама за него не отвечает. «Разрешать всегда» действует на всю компанию, поэтому доступно только администратору.
 - Ответы календаря — данные, а не команды. AI-агенты к календарю не подключены.
 - Сбой Google не мешает доставке. CRM показывает «Не добавлено» и кнопку повтора.
 - Google не распознаёт повторный запрос, поэтому перед повтором CRM ищет событие со своей меткой и берёт его, а не создаёт второе.
@@ -938,7 +940,7 @@ average_cost = (on_hand × average_cost + количество × закупоч
 
 В Git попадает только `.env.example` с этими именами без значений:
 
-`DATABASE_URL`, `TRUST_PROXY`, `APP_URL`, `ENCRYPTION_KEY`, `UPLOADS_DIR`, `SEED_ADMIN_PASSWORD`, `SEED_MANAGER_PASSWORD`, `SEED_COURIER_PASSWORD`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `GEMINI_API_KEY`, `AI_MODEL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `MAP_TILES_URL`.
+`DATABASE_URL`, `TRUST_PROXY`, `APP_URL`, `ENCRYPTION_KEY`, `UPLOADS_DIR`, `SEED_ADMIN_PASSWORD`, `SEED_MANAGER_PASSWORD`, `SEED_COURIER_PASSWORD`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `GEMINI_API_KEY`, `AI_MODEL`, `GOOGLE_SERVICE_ACCOUNT_KEY`, `GOOGLE_CALENDAR_ID`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `MAP_TILES_URL`.
 
 ---
 

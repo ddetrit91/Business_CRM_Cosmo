@@ -2,7 +2,7 @@
 
 Обновлено: 26.12.2026. Git-репозиторий ещё не создан.
 
-**Сейчас:** готовы все восемь этапов из SPEC, выгрузка в Excel, утренняя сводка и состояния товара (резерв, в пути, продан). Ассистент работает на Google Gemini с ключом владельца. Добавлен вид интерфейса с рисунками, прежний включается в профиле. Stripe и Google Calendar проверены только на заглушках: ключей в `.env` ещё нет, без них эти части выключены. Что осталось до запуска — в [todo.md](todo.md).
+**Сейчас:** готовы все восемь этапов из SPEC, выгрузка в Excel, утренняя сводка и состояния товара (резерв, в пути, продан). Ассистент работает на Google Gemini с ключом владельца. Добавлен вид интерфейса с рисунками, прежний включается в профиле. Stripe проверен настоящей тестовой оплатой. Google Calendar подключён через сервис-аккаунт к общему календарю «Доставки»: чтение и вопрос Google проверены на настоящем сервере, запись после согласия человека ещё нет. Что осталось до запуска — в [todo.md](todo.md).
 
 **Запуск:** `npm run setup` один раз, затем `npm run dev` → http://localhost:3000. Логины `admin`, `kamola` (менеджер), `timur` (курьер), пароли в `.env`.
 
@@ -18,7 +18,7 @@
 - `src/server/reports/` — выгрузка: `service.ts` (какие отчёты), `xlsx.ts` (сборка файла). `src/server/summary/` — утренняя сводка.
 - `src/server/payments/` — `provider.ts` (общий интерфейс), `stripe.ts`, `service.ts`.
 - `src/server/assistant/` — `tools.ts` (функции чтения), `agents.ts` (цикл), `service.ts` (разговоры и пределы).
-- `src/server/calendar/` — `google.ts` (вход и MCP), `service.ts`. Шифрование — `src/server/secrets.ts`.
+- `src/server/calendar/` — `google.ts` (вход и MCP), `service-account.ts` (ключ компании), `service.ts`. Шифрование — `src/server/secrets.ts`.
 - `src/app/(crm)/courier/` — экран курьера с очередью в телефоне.
 - Тесты внешних сервисов подменяют сеть: `tests/online-helpers.ts`, `replaceAiFetch`, `replaceGoogleFetch`.
 - `src/server/idempotency.ts` — `once` не даёт провести действие дважды.

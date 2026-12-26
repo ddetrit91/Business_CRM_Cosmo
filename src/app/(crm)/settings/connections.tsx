@@ -14,7 +14,7 @@ export async function Connections({ items, calendarResult }: { items: Connection
       <p>{t("intro")}</p>
       {calendarResult === "failed" && <p role="alert" className={styles.failed}>{t("google.failed")}</p>}
       <ul>
-        {items.map(({ name, state, missing, title }) => (
+        {items.map(({ name, state, missing, title, isService }) => (
           <li key={name}>
             {state === "ready" ? <CircleCheck size={22} className={styles.ready} aria-hidden /> : <CircleDashed size={22} aria-hidden />}
             <div>
@@ -32,7 +32,7 @@ export async function Connections({ items, calendarResult }: { items: Connection
                   ))}
                 </p>
               )}
-              {name === "google" && state !== "off" && <CalendarButtons isConnected={state === "ready"} />}
+              {name === "google" && state !== "off" && !isService && <CalendarButtons isConnected={state === "ready"} />}
             </div>
           </li>
         ))}

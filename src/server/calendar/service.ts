@@ -9,16 +9,27 @@ import { findVisibleClient } from "../clients/access";
 import { addDays, today } from "../dates";
 import type { Db } from "../db/client";
 import { calendarConnections, calendarLinks, clients, deliveries, orders } from "../db/schema";
-import { AppError, fieldError, notFound } from "../errors";
+import { AppError, fieldError, forbidden, notFound } from "../errors";
 import { orderNumber } from "../orders/calc";
 import { decrypt, encrypt, hasEncryptionKey } from "../secrets";
 import { day, id, isId } from "../validation";
-import { AccessRevoked, allowsEvents, CallRejected, createEvent, exchangeCode, listEvents, moveEvent, refreshAccess, revokeAccess, signInUrl, type EventTime } from "./google";
+import { AccessRevoked, allowsEvents, ApprovalNeeded, CallRejected, createEvent, exchangeCode, listEvents, moveEvent, refreshAccess, revokeAccess, serviceAccess, signInUrl, type EventTime, type Question } from "./google";
+import { readServiceAccount, type ServiceAccount } from "./service-account";
 
 const clock = z.string("required").regex(/^([01]\d|2[0-3]):[0-5]\d$/, "invalid_value");
 export const eventInput = z
-  .object({ kind: z.enum(["delivery", "client"]), id, day, from: clock, to: clock })
+  .object({
+    kind: z.enum(["delivery", "client"]),
+    id,
+    day,
+    from: clock,
+    to: clock,
+    approval: z.object({ state: z.string().min(1).max(20_000), choice: z.string().regex(/^ALLOW_[A-Z_]{1,40}$/, "invalid_value") }).optional(),
+  })
   .refine((value) => value.from < value.to, { path: ["to"], message: "time_order" });
+
+/** «Разрешать всегда» действует на всю компанию, поэтому такой выбор есть только у администратора. */
+const canChoose = (actor: Actor, choice: string) => choice === "ALLOW_ONCE" || actor.role === "admin";
 
 /** Столько самое большее длится одно добавление: несколько запросов к Google подряд. */
 const BUSY_FOR = 120_000;
@@ -29,9 +40,11 @@ export const isCalendarConfigured = () => Boolean(process.env.GOOGLE_CLIENT_ID?.
 const readConnection = async (db: Db) => (await db.select().from(calendarConnections))[0] ?? null;
 
 export async function calendarState(db: Db) {
-  if (!isCalendarConfigured()) return { isConfigured: false, isConnected: false, isRevoked: false, title: null };
+  // Сервис-аккаунт работает сразу: входить и отключаться в настройках нечему.
+  if (readServiceAccount()) return { isConfigured: true, isConnected: true, isRevoked: false, title: null, isService: true };
+  if (!isCalendarConfigured()) return { isConfigured: false, isConnected: false, isRevoked: false, title: null, isService: false };
   const connection = await readConnection(db);
-  return { isConfigured: true, isConnected: Boolean(connection && !connection.isRevoked), isRevoked: connection?.isRevoked ?? false, title: connection?.title ?? null };
+  return { isConfigured: true, isConnected: Boolean(connection && !connection.isRevoked), isRevoked: connection?.isRevoked ?? false, title: connection?.title ?? null, isService: false };
 }
 export type CalendarState = Awaited<ReturnType<typeof calendarState>>;
 
@@ -73,8 +86,35 @@ export async function disconnect(db: Db, actor: Actor) {
   }
 }
 
+/** Временный ключ сервис-аккаунта живёт около часа, поэтому запрашивается не на каждое действие. */
+let serviceToken: { email: string; value: string; expiresAt: Date } | undefined;
+
+async function withServiceAccount<T>(account: ServiceAccount, request: (token: string) => Promise<T>): Promise<T> {
+  const renew = async () => {
+    const { accessToken, expiresAt } = await serviceAccess(account);
+    serviceToken = { email: account.email, value: accessToken, expiresAt };
+    return accessToken;
+  };
+  try {
+    if (serviceToken?.email === account.email && serviceToken.expiresAt.getTime() > Date.now() + 60_000) {
+      try {
+        return await request(serviceToken.value);
+      } catch (error) {
+        if (!(error instanceof AccessRevoked)) throw error;
+      }
+    }
+    return await request(await renew());
+  } catch (error) {
+    if (!(error instanceof AccessRevoked)) throw error;
+    serviceToken = undefined;
+    throw new AppError(409, "calendar_revoked");
+  }
+}
+
 /** Выполняет запрос с действующим доступом. Если Google его уже не принимает, один раз обновляет и повторяет. */
 async function withAccess<T>(db: Db, request: (token: string) => Promise<T>): Promise<T> {
+  const account = readServiceAccount();
+  if (account) return withServiceAccount(account, request);
   const connection = isCalendarConfigured() ? await readConnection(db) : null;
   if (!connection || connection.isRevoked) throw new AppError(409, "calendar_disabled");
   // Пока шёл запрос, календарь могли подключить заново: новое подключение не трогаем.
@@ -126,10 +166,12 @@ const linkOf = ({ kind, id: subjectId }: Subject) => (kind === "delivery" ? eq(c
 
 /**
  * Добавляет событие или переносит уже добавленное. Нажать «Добавить» может только человек с правом на эту запись.
+ * Если Google просит подтверждения, возвращает его вопрос. Ответ человека приходит вторым запросом с теми же данными.
  * Google не умеет узнавать повтор, поэтому перед ним CRM ищет в календаре событие со своей меткой.
  */
-export async function saveEvent(db: Db, actor: Actor, { kind, id: subjectId, ...when }: z.infer<typeof eventInput>) {
+export async function saveEvent(db: Db, actor: Actor, { kind, id: subjectId, approval, ...when }: z.infer<typeof eventInput>): Promise<{ isMoved: boolean } | { question: Question }> {
   assertOffice(actor);
+  if (approval && !canChoose(actor, approval.choice)) throw forbidden();
   if (when.day < today()) throw fieldError("day", "date_past");
   const subject = { kind, id: subjectId };
   const { summary, path } = await describe(db, actor, subject);
@@ -147,13 +189,14 @@ export async function saveEvent(db: Db, actor: Actor, { kind, id: subjectId, ...
     return { link: saved!, before: found };
   });
 
+  const dialog = { locale: toLocale(actor.locale), approval };
   const mark = `CRM ${link.id.slice(0, 8)}`;
   const setLink = (values: Partial<typeof calendarLinks.$inferInsert>) => db.update(calendarLinks).set(values).where(eq(calendarLinks.id, link.id));
   /** Прошлая попытка могла создать событие в прежний день, а ответ потерялся. Пока не проверено, день не забываем. */
   let isUnchecked = Boolean(before && !link.eventId);
 
   async function send(token: string) {
-    const create = () => createEvent(token, when, summary, `${appUrl(path)}\n${mark}`);
+    const create = () => createEvent(token, when, summary, `${appUrl(path)}\n${mark}`, dialog);
     let { eventId } = link;
     if (before && !eventId) {
       eventId = (await listEvents(token, before.day, before.day)).events.find((event) => event.description?.includes(mark))?.id ?? null;
@@ -162,7 +205,7 @@ export async function saveEvent(db: Db, actor: Actor, { kind, id: subjectId, ...
     }
     if (!eventId) return { event: await create(), isMoved: false };
     try {
-      return { event: await moveEvent(token, eventId, when), isMoved: true };
+      return { event: await moveEvent(token, eventId, when, dialog), isMoved: true };
     } catch (error) {
       // При обрыве связи перенос мог пройти, поэтому новое событие не создаётся.
       if (!(error instanceof CallRejected)) throw error;
@@ -180,7 +223,9 @@ export async function saveEvent(db: Db, actor: Actor, { kind, id: subjectId, ...
   } catch (error) {
     // Ожидание снимается, чтобы «Повторить» сработало сразу.
     await setLink({ updatedAt: new Date(0), ...(before && isUnchecked && { day: before.day, fromTime: before.fromTime, toTime: before.toTime }) });
-    throw error;
+    if (!(error instanceof ApprovalNeeded)) throw error;
+    const { options, ...question } = error.question;
+    return { question: { ...question, options: options.filter(({ value }) => value.startsWith("ALLOW_") && canChoose(actor, value)) } };
   }
 }
 

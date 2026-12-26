@@ -2,6 +2,8 @@
 
 import { CalendarCheck, CalendarPlus, TriangleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useState } from "react";
+import type { Question } from "@/server/calendar/google";
 import type { CalendarDraft } from "@/server/calendar/service";
 import { today } from "@/server/dates";
 import { Drawer } from "./drawer";
@@ -50,13 +52,53 @@ function EventDrawer({ draft, title, onClose }: { draft: CalendarDraft; title: s
   // Сохранённое время человек мог выбрать сам, поэтому оно важнее предложенного, пока доставку не перенесли.
   const start = saved && !isStale && saved.day >= today() ? { day: saved.day, from: saved.from, to: saved.to } : suggested;
   const { form, bind, send, pending, error } = useForm(start);
+  const [question, setQuestion] = useState<Question | null>(null);
+  const [choice, setChoice] = useState("");
+
+  async function save() {
+    const answer = question && { approval: { state: question.state, choice } };
+    const result = await send<{ isMoved: boolean } | { question: Question }>("/calendar/events", "POST", { kind, id, ...form, ...answer });
+    if (!result || !("question" in result)) return finish(result, t("done"));
+    setQuestion(result.question);
+    setChoice(result.question.options[0]?.value ?? "");
+    return false;
+  }
+
+  if (question) {
+    return (
+      <Drawer
+        title={t("confirm")}
+        submitLabel={question.options.find(({ value }) => value === choice)?.label ?? t("add")}
+        cancelLabel={t("deny")}
+        pending={pending}
+        error={error}
+        onSubmit={save}
+        onClose={onClose}
+      >
+        <p className={styles.note}>{t("confirmWhy")}</p>
+        <div className={styles.preview}><GoogleText text={question.message} /></div>
+        {question.title && question.title !== question.message && <p>{question.title}</p>}
+        {question.options.length > 1 && (
+          <fieldset className={styles.options}>
+            <legend className={styles.note}>{t("confirmChoice")}</legend>
+            {question.options.map(({ value, label }) => (
+              <label key={value}>
+                <input type="radio" name="choice" value={value} checked={choice === value} onChange={() => setChoice(value)} /> {label}
+              </label>
+            ))}
+          </fieldset>
+        )}
+      </Drawer>
+    );
+  }
+
   return (
     <Drawer
       title={t("title")}
       submitLabel={t(saved?.isSaved ? "move" : "add")}
       pending={pending}
       error={error}
-      onSubmit={async () => finish(await send("/calendar/events", "POST", { kind, id, ...form }), t("done"))}
+      onSubmit={save}
       onClose={onClose}
     >
       <dl className={styles.preview}>
@@ -74,3 +116,9 @@ function EventDrawer({ draft, title, onClose }: { draft: CalendarDraft; title: s
     </Drawer>
   );
 }
+
+/** Google присылает описание с простой разметкой: строки и **жирный** текст. Остальное показываем как есть. */
+const GoogleText = ({ text }: { text: string }) =>
+  text.split("\n").filter((line) => line.trim()).map((line, row) => (
+    <p key={row}>{line.split("**").map((part, index) => (index % 2 ? <strong key={index}>{part}</strong> : part))}</p>
+  ));

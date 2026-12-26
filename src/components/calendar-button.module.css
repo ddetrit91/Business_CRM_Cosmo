@@ -39,3 +39,12 @@
   grid-template-columns: 1fr 1fr;
   gap: 14px;
 }
+.options {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+}
+.options legend {
+  margin-bottom: 8px;
+}

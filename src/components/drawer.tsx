@@ -9,6 +9,7 @@ import { FormError } from "./fields";
 type Props = {
   title: string;
   submitLabel: string;
+  cancelLabel?: string;
   pending: boolean;
   error?: string;
   /** Возвращает true, когда всё сохранено и панель можно закрыть. */
@@ -18,7 +19,7 @@ type Props = {
 };
 
 /** Боковая панель с формой. */
-export function Drawer({ title, submitLabel, pending, error, onSubmit, onClose, children }: Props) {
+export function Drawer({ title, submitLabel, cancelLabel, pending, error, onSubmit, onClose, children }: Props) {
   const common = useTranslations("common");
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -49,7 +50,7 @@ export function Drawer({ title, submitLabel, pending, error, onSubmit, onClose, 
           {children}
         </div>
         <footer>
-          <button type="button" className="button" onClick={close}>{common("cancel")}</button>
+          <button type="button" className="button" onClick={close}>{cancelLabel ?? common("cancel")}</button>
           <button className="button primary" disabled={pending}>{pending ? common("saving") : submitLabel}</button>
         </footer>
       </form>
