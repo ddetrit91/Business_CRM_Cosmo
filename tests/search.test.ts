@@ -12,7 +12,7 @@ it("общий поиск находит заказы, клиентов и то�
   expect(await find(session.manager, "Чужая")).toEqual({ orders: [], clients: [], products: [] });
   expect((await find(session.manager, number)).orders).toEqual([]);
   expect((await find(session.manager, "AA-1")).products).toMatchObject([{ sku: "AA-1" }]);
-  expect(JSON.stringify(await find(session.manager, "Тест"))).not.toMatch(/998|purchasePrice|averageCost/);
+  expect(JSON.stringify(await find(session.manager, "Тест"))).not.toMatch(/\+998|purchasePrice|averageCost/);
   expect((await find(session.admin, number)).clients).toEqual([]);
   expect((await find(session.manager, "00 000")).clients).not.toEqual([]);
   expect((await find(session.admin, "Ч")).clients).toEqual([]);

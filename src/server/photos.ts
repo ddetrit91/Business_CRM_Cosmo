@@ -1,5 +1,6 @@
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
+import type { S3Client } from "@aws-sdk/client-s3";
 import { AppError, notFound } from "./errors";
 
 const MAX_BYTES = 10 * 1024 * 1024;
@@ -23,17 +24,56 @@ export async function preparePhoto(source: Buffer) {
   }
 }
 
+const BUCKET = "uploads";
+let client: S3Client | undefined;
+
+/** Хранилище Neon. Без его адреса или с явно заданной папкой фото лежат на диске. */
+async function openBucket() {
+  const endpoint = process.env.AWS_ENDPOINT_URL_S3?.trim();
+  if (!endpoint || process.env.UPLOADS_DIR?.trim()) return null;
+  const sdk = await import("@aws-sdk/client-s3");
+  // Регион и ключи передаём явно: хостинг подставляет в AWS_* свои значения.
+  client ??= new sdk.S3Client({
+    endpoint,
+    region: endpoint.match(/\.([a-z]+-[a-z]+-\d+)\.aws\./)?.[1] ?? process.env.AWS_REGION,
+    forcePathStyle: true,
+    credentials: { accessKeyId: process.env.AWS_ACCESS_KEY_ID ?? "", secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY ?? "" },
+  });
+  return { ...sdk, client };
+}
+const keyOf = (photoId: string) => ({ Bucket: BUCKET, Key: `${photoId}.webp` });
+
 export async function savePhoto(photoId: string, file: Buffer) {
+  const bucket = await openBucket();
+  if (bucket) {
+    await bucket.client.send(new bucket.PutObjectCommand({ ...keyOf(photoId), Body: file, ContentType: "image/webp" }));
+    return;
+  }
   await mkdir(folder(), { recursive: true });
   await writeFile(fileOf(photoId), file);
 }
 
-export const readPhoto = (photoId: string) =>
-  readFile(fileOf(photoId)).catch(() => {
-    throw notFound();
-  });
+export async function readPhoto(photoId: string) {
+  const bucket = await openBucket();
+  if (!bucket) {
+    return readFile(fileOf(photoId)).catch(() => {
+      throw notFound();
+    });
+  }
+  try {
+    const { Body } = await bucket.client.send(new bucket.GetObjectCommand(keyOf(photoId)));
+    return Buffer.from(await Body!.transformToByteArray());
+  } catch (error) {
+    if (error instanceof bucket.NoSuchKey) throw notFound();
+    throw error;
+  }
+}
 
-export const deletePhoto = (photoId: string) => rm(fileOf(photoId), { force: true });
+export async function deletePhoto(photoId: string) {
+  const bucket = await openBucket();
+  if (bucket) await bucket.client.send(new bucket.DeleteObjectCommand(keyOf(photoId)));
+  else await rm(fileOf(photoId), { force: true });
+}
 
 /** Тело запроса — сам файл. Читает по частям и останавливается на пределе, чтобы большой файл не занял память. */
 export async function readPhotoBody(req: Request) {

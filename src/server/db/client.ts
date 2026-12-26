@@ -51,12 +51,15 @@ function lockLocalDatabase() {
 async function connect(): Promise<Connection> {
   const url = process.env.DATABASE_URL?.trim();
   if (url) {
-    const [{ Pool }, { drizzle }, { migrate }] = await Promise.all([
+    const [{ Pool }, { attachDatabasePool }, { drizzle }, { migrate }] = await Promise.all([
       import("pg"),
+      import("@vercel/functions"),
       import("drizzle-orm/node-postgres"),
       import("drizzle-orm/node-postgres/migrator"),
     ]);
     const pool = new Pool({ connectionString: url });
+    // На Vercel закрывает простаивающие соединения до остановки функции. В других местах ничего не делает.
+    attachDatabasePool(pool);
     // Без обработчика обрыв простаивающего соединения остановил бы весь сервер.
     pool.on("error", (error) => logError("db", error));
     const db = drizzle(pool, { schema });
