@@ -1,15 +1,45 @@
+/* Флакон на фото стоит между девизом и формой, края снимка уходят в тёмный фон. */
 .screen {
+  position: relative;
+  isolation: isolate;
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(400px, 1fr);
+  grid-template-columns: minmax(0, 1.4fr) minmax(400px, 1fr);
   min-height: 100dvh;
+  background: linear-gradient(120deg, #1b080d, #240b14 55%, #3a1226);
+}
+.photo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+}
+.shot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 82%;
+  aspect-ratio: 3 / 2;
+  mask-image: linear-gradient(to bottom, #000 72%, transparent), linear-gradient(to right, #000 80%, transparent);
+  mask-composite: intersect;
+}
+.shot img {
+  object-fit: cover;
+}
+/* Тень слева держит белый текст читаемым на красном свете. */
+.photo::after {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(100deg, rgb(27 8 13 / 0.62), rgb(27 8 13 / 0.3) 38%, transparent 56%),
+    linear-gradient(to top, rgb(27 8 13 / 0.7), transparent 42%);
+  content: "";
 }
 .scene {
   display: grid;
-  grid-template-rows: auto 1fr auto;
-  gap: 24px;
-  padding: 36px clamp(28px, 4vw, 60px);
-  color: var(--on-glass);
-  background: var(--glass);
+  grid-template-rows: auto auto 1fr;
+  gap: clamp(20px, 5dvh, 52px);
+  padding: 36px clamp(28px, 4vw, 60px) 28px;
+  color: #fff;
 }
 .brand {
   display: flex;
@@ -19,37 +49,28 @@
   font-weight: 500;
 }
 .claim {
-  max-width: 22ch;
+  max-width: 16ch;
   font-family: var(--font-display), sans-serif;
-  font-size: clamp(1.5rem, 2.4vw, 2.25rem);
-  line-height: 1.2;
-  letter-spacing: -0.015em;
+  font-size: clamp(2rem, 3.7vw, 3.5rem);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 .vessels {
   align-self: end;
   width: 100%;
-  max-width: 660px;
-  max-height: 62dvh;
+  max-width: clamp(250px, 27vw, 440px);
+  max-height: 40dvh;
   overflow: visible;
 }
 .glass {
   fill: #fff;
-  opacity: 0.13;
-}
-.caps {
-  fill: #fff;
-  opacity: 0.3;
+  opacity: 0.24;
 }
 .shine {
   fill: #fff;
-  opacity: 0.32;
-}
-.fill {
-  fill: var(--amber);
-}
-.surface {
-  fill: #ffd896;
+  opacity: 0.5;
 }
 .liquid {
   transform: translateY(var(--level));
@@ -62,14 +83,19 @@
   }
 }
 .vesselLabel {
-  font-size: 17px;
-  fill: var(--on-glass-muted);
+  font-size: 18.5px;
+  font-weight: 500;
+  fill: #fff;
 }
 .panel {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  padding: 32px clamp(24px, 4vw, 60px);
+  margin: 20px 20px 20px 0;
+  padding: 24px clamp(24px, 3vw, 44px);
+  background: var(--surface);
+  border-radius: 28px;
+  box-shadow: 0 24px 70px rgb(25 8 31 / 0.35);
 }
 .form {
   display: grid;
@@ -78,8 +104,13 @@
   max-width: 400px;
   margin: auto;
 }
-.form h1 {
+.form header {
+  display: grid;
+  gap: 6px;
   margin-bottom: 8px;
+}
+.form header p {
+  color: var(--muted);
 }
 .help {
   font-size: 0.875rem;
@@ -92,10 +123,21 @@
   }
   .scene {
     gap: 12px;
-    padding: 20px 24px 16px;
+    padding: 20px 24px 18px;
+  }
+  .shot {
+    left: 40px;
+    width: 510px;
+    mask-image: linear-gradient(to right, transparent, #000 25%);
   }
   .vessels {
-    max-height: 168px;
+    width: auto;
+    height: 130px;
+    margin-top: 60px;
+  }
+  /* На этой ширине подписи нечитаемо мелкие. */
+  .vesselLabel {
+    display: none;
   }
   .claim {
     display: none;
@@ -103,7 +145,9 @@
   .panel {
     align-items: stretch;
     gap: 28px;
+    margin: 0;
     padding: 20px 24px 36px;
+    border-radius: 28px 28px 0 0;
   }
   .form {
     margin: 0 auto auto;

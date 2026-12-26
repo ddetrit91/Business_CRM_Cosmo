@@ -27,7 +27,7 @@ const read = (text: string) => (text.trim() === "" ? null : (parse(text) ?? { ..
 /** Точка на карте: координатами или нажатием на место. Карта загружается, только когда её открыли. */
 export function PointField({ value, error, onChange }: Props) {
   const t = useTranslations("map");
-  const hasMap = useTiles() !== "";
+  const hasMap = useTiles() !== null;
   /** Что набрано в поле. Действует, пока точку не сменили иначе: нажатием на карту или выбором другого адреса. */
   const [draft, setDraft] = useState<{ text: string; point: Point | null } | null>(null);
   const [isOpen, setIsOpen] = useState(false);

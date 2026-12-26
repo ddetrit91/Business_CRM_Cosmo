@@ -1,16 +1,20 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import Image from "next/image";
 import { useState, type FormEvent } from "react";
 import { callApi } from "@/components/api";
 import { FormError, PasswordField, TextField } from "@/components/fields";
 import { Logo } from "@/components/logo";
 import { Preferences } from "@/components/preferences";
 import type { Locale, Theme } from "@/i18n/config";
+import background from "./background.jpg";
 import styles from "./login.module.css";
 import { Vessels } from "./vessels";
 
-export function LoginScreen({ theme }: { theme: Theme }) {
+export type DayPart = "morning" | "day" | "evening";
+
+export function LoginScreen({ theme, dayPart }: { theme: Theme; dayPart: DayPart }) {
   const t = useTranslations("login");
   const common = useTranslations("common");
   const [login, setLogin] = useState("");
@@ -40,18 +44,26 @@ export function LoginScreen({ theme }: { theme: Theme }) {
 
   return (
     <div className={styles.screen}>
+      <div className={styles.photo}>
+        <div className={styles.shot}>
+          <Image src={background} alt="" fill preload placeholder="blur" sizes="(max-width: 860px) 510px, 82vw" />
+        </div>
+      </div>
       <section className={styles.scene}>
         <p className={styles.brand}>
           <Logo /> {common("appName")}
         </p>
-        <Vessels filled={Number(login.trim() !== "") + Number(password !== "")} />
         <p className={styles.claim}>{t("claim")}</p>
+        <Vessels filled={Number(login.trim() !== "") + Number(password !== "")} />
       </section>
       <main className={styles.panel}>
         <Preferences theme={theme} onChange={(change) => setChosen((current) => ({ ...current, ...change }))} />
         {/* method=post: если скрипт не загрузился, пароль не попадёт в адрес страницы */}
         <form method="post" className={styles.form} onSubmit={submit}>
-          <h1>{t("title")}</h1>
+          <header>
+            <h1>{t(`greeting.${dayPart}`)}</h1>
+            <p>{t("title")}</p>
+          </header>
           <FormError>{error}</FormError>
           <TextField
             label={t("login")}

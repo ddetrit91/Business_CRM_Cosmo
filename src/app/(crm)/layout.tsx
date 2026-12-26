@@ -8,6 +8,7 @@ import { Guide } from "@/components/guide/guide";
 import { GlobalSearch } from "@/components/global-search";
 import { Logo } from "@/components/logo";
 import { LogoutButton } from "@/components/logout-button";
+import { mapSource } from "@/components/map/source";
 import { MapTiles } from "@/components/map/tiles";
 import { Nav } from "@/components/nav";
 import styles from "@/components/shell.module.css";
@@ -19,12 +20,6 @@ import { getDb } from "@/server/db/client";
 import { isCourier } from "@/server/deliveries/access";
 import { unreadCount } from "@/server/notifications/service";
 import { requireActor } from "@/server/page";
-
-/** По умолчанию — открытые карты OpenStreetMap. `off` выключает карту совсем. */
-function mapTilesUrl() {
-  const url = process.env.MAP_TILES_URL?.trim() || "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
-  return url === "off" ? "" : url;
-}
 
 export default async function CrmLayout({ children }: { children: ReactNode }) {
   const actor = await requireActor();
@@ -63,7 +58,7 @@ export default async function CrmLayout({ children }: { children: ReactNode }) {
       </div>
       <main className={styles.content}>
         <ToastProvider>
-          <MapTiles url={mapTilesUrl()}>{children}</MapTiles>
+          <MapTiles source={mapSource(process.env)}>{children}</MapTiles>
         </ToastProvider>
       </main>
       {hasAssistant && <AssistantWidget isAdmin={actor.role === "admin"} />}

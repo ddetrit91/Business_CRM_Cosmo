@@ -21,7 +21,7 @@ import { DeliveryStatus } from "./status-label";
 export const generateMetadata = async (): Promise<Metadata> => ({ title: (await getTranslations("delivery"))("title") });
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
-const TONES = { assigned: "plan", in_transit: "moving", delivered: "done", returned: "plan", failed: "plan", cancelled: "plan" } as const;
+const TONES = { assigned: "plan", in_transit: "moving", delivered: "done", returned: "problem", failed: "problem", cancelled: "problem" } as const;
 
 export default async function DeliveriesPage({ searchParams }: Props) {
   const actor = await requireOffice();
@@ -93,6 +93,7 @@ export default async function DeliveriesPage({ searchParams }: Props) {
             ) : (
               <MapView
                 key={`${filter.day}-${filter.courier}`}
+                hasLegend
                 marks={onMap.map((item) => ({ id: item.id, point: item.point!, label: `${item.orderNumber}, ${item.clientName}`, href: `/orders/${item.orderId}`, tone: TONES[item.status] }))}
               />
             )}

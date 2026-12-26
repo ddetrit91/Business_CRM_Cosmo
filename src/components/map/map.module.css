@@ -1,4 +1,11 @@
+/* Карта в общей рамке: сверху сама карта, снизу подписи цветов и ссылка на Яндекс. */
 .wrap {
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 22px;
+}
+.frame {
   position: relative;
   isolation: isolate;
 }
@@ -6,8 +13,7 @@
   width: 100%;
   height: clamp(280px, 52vh, 520px);
   font-family: inherit;
-  background: var(--line);
-  border-radius: 18px;
+  background: var(--plum-soft);
 }
 .map[data-picking] {
   height: 300px;
@@ -23,21 +29,109 @@
   background: var(--danger-soft);
   border-radius: 10px;
 }
-/* Метка — капля янтарного стекла. */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  align-items: center;
+  padding: 10px 18px;
+  font-size: 0.875rem;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.legend li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.legend li::before {
+  width: 12px;
+  height: 12px;
+  background: var(--tone);
+  border: 2px solid #321539;
+  border-radius: 50%;
+  content: "";
+}
+.open {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 32px;
+  margin-left: auto;
+  font-weight: 500;
+  color: var(--plum);
+}
+.plan {
+  --tone: #e39a2d;
+}
+.moving {
+  --tone: #e59acb;
+}
+.done {
+  --tone: #82d3bc;
+}
+.problem {
+  --tone: #d8475f;
+}
+/* Метка — капля цветного стекла со светлой серединой. */
 .mark::before {
   position: absolute;
-  inset: 0 0 8px;
-  background: var(--amber);
+  inset: 2px 0 8px;
+  background: radial-gradient(circle, #fff 0 5px, transparent 5.5px), var(--tone);
   border: 3px solid #321539;
   border-radius: 50% 50% 50% 6px;
+  box-shadow: -3px 3px 8px rgb(38 15 44 / 0.35);
   rotate: -45deg;
   content: "";
 }
-.moving::before {
-  background: #e59acb;
+.frame .map :global(.leaflet-control-zoom) {
+  overflow: hidden;
+  border: 0;
+  border-radius: 14px;
+  box-shadow: 0 4px 14px rgb(38 15 44 / 0.25);
 }
-.done::before {
-  background: #82d3bc;
+.frame .map :global(.leaflet-control-zoom a) {
+  width: 40px;
+  height: 40px;
+  font-family: inherit;
+  line-height: 40px;
+  color: var(--on-glass);
+  background: var(--glass);
+  border-color: rgb(255 255 255 / 0.16);
+}
+.frame .map :global(.leaflet-control-zoom a:hover) {
+  background: var(--glass-deep);
+}
+.frame .map :global(.leaflet-control-zoom a.leaflet-disabled) {
+  opacity: 0.6;
+}
+.frame .map :global(.leaflet-popup-content-wrapper),
+.frame .map :global(.leaflet-popup-tip) {
+  color: var(--ink);
+  background: var(--surface);
+}
+.frame .map :global(.leaflet-popup-content-wrapper) {
+  border-radius: 14px;
+}
+.frame .map :global(.leaflet-popup-content a) {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--plum);
+}
+.frame .map :global(.leaflet-control-attribution) {
+  padding: 2px 8px;
+  color: var(--muted);
+  background: var(--surface);
+  border-radius: 10px 0 0;
+}
+.frame .map :global(.leaflet-control-attribution a) {
+  color: var(--ink);
 }
 .field {
   display: grid;
@@ -53,11 +147,18 @@
   font-size: 0.8125rem;
   color: var(--muted);
 }
-:global(:root[data-theme="dark"]) .map :global(.leaflet-tile-pane) {
-  filter: invert(1) hue-rotate(200deg) saturate(0.45) brightness(0.92);
+/*
+ * Запасная карта перекрашивается в сливово-розовые цвета сайта.
+ * Картинку Яндекса менять нельзя по его условиям, поэтому на неё фильтр не действует.
+ */
+.map[data-tinted] :global(.leaflet-tile-pane) {
+  filter: grayscale(1) sepia(0.42) hue-rotate(262deg) saturate(1.05) contrast(0.95) brightness(1.02);
+}
+:global(:root[data-theme="dark"]) .map[data-tinted] :global(.leaflet-tile-pane) {
+  filter: grayscale(1) invert(1) sepia(0.8) hue-rotate(250deg) saturate(2.1) contrast(0.88) brightness(0.95);
 }
 @media (prefers-color-scheme: dark) {
-  :global(:root[data-theme="system"]) .map :global(.leaflet-tile-pane) {
-    filter: invert(1) hue-rotate(200deg) saturate(0.45) brightness(0.92);
+  :global(:root[data-theme="system"]) .map[data-tinted] :global(.leaflet-tile-pane) {
+    filter: grayscale(1) invert(1) sepia(0.8) hue-rotate(250deg) saturate(2.1) contrast(0.88) brightness(0.95);
   }
 }

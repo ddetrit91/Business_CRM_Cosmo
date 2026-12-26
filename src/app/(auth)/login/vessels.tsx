@@ -3,15 +3,15 @@ import type { CSSProperties } from "react";
 import styles from "./login.module.css";
 
 /** Уровень жидкости по высоте рисунка: чем больше заполнено полей, тем выше. */
-const LEVELS = [352, 306, 262];
+const LEVELS = [330, 276, 224];
 
 // from — где жидкость стоит в первый момент, до выравнивания.
 const VESSELS = [
-  { name: "orders", x: 34, width: 80, from: 190 },
-  { name: "clients", x: 152, width: 92, from: 408 },
-  { name: "stock", x: 284, width: 58, from: 408 },
-  { name: "delivery", x: 382, width: 104, from: 408 },
-  { name: "finance", x: 526, width: 84, from: 408 },
+  { name: "orders", x: 34, width: 80, from: 190, color: "#e39a2d", top: "#f6c57c" },
+  { name: "clients", x: 152, width: 92, from: 408, color: "#d77fb3", top: "#f0b4dc" },
+  { name: "stock", x: 284, width: 58, from: 408, color: "#82d3bc", top: "#c4efe1" },
+  { name: "delivery", x: 382, width: 104, from: 408, color: "#f3e4ee", top: "#ffffff" },
+  { name: "finance", x: 526, width: 84, from: 408, color: "#a9bdfa", top: "#d5defd" },
 ] as const;
 
 function Glass() {
@@ -43,33 +43,39 @@ export function Vessels({ filled }: { filled: number }) {
   const t = useTranslations("login.vessels");
   const level = LEVELS[Math.min(filled, LEVELS.length - 1)];
   return (
-    <svg className={styles.vessels} viewBox="0 0 644 496" aria-hidden>
+    <svg className={styles.vessels} viewBox="0 0 644 496" preserveAspectRatio="xMinYMax meet" aria-hidden>
       <defs>
         <clipPath id="glass">
           <Glass />
         </clipPath>
+        {/* В общей трубке цвета разделов перетекают один в другой. */}
+        <linearGradient id="flow" gradientUnits="userSpaceOnUse" x1="74" x2="568">
+          {VESSELS.map(({ name, x, width, color }) => (
+            <stop key={name} offset={(x + width / 2 - 74) / 494} stopColor={color} />
+          ))}
+        </linearGradient>
       </defs>
-      <g className={styles.caps}>
-        <rect x="170" y="164" width="56" height="24" rx="5" />
-        <rect x="394" y="200" width="80" height="26" rx="6" />
-        <rect x="546" y="112" width="44" height="22" rx="5" />
-        <path d="M556 112V84a12 12 0 0 1 24 0v28z" />
+      <g>
+        <rect x="170" y="164" width="56" height="24" rx="5" fill="#e39a2d" />
+        <rect x="394" y="200" width="80" height="26" rx="6" fill="#e59acb" />
+        <rect x="546" y="112" width="44" height="22" rx="5" fill="#f3e9f4" />
+        <path d="M556 112V84a12 12 0 0 1 24 0v28z" fill="#82d3bc" />
       </g>
       <g className={styles.glass}>
         <Glass />
       </g>
       <g clipPath="url(#glass)">
-        {VESSELS.map(({ name, x, width, from }, index) => (
+        {VESSELS.map(({ name, x, width, from, color, top }, index) => (
           <g
             key={name}
             className={styles.liquid}
             style={{ "--level": `${level}px`, "--from": `${from}px`, "--delay": `${200 + index * 90}ms` } as CSSProperties}
           >
-            <rect x={x} width={width} height="420" className={styles.fill} />
-            <rect x={x} width={width} height="4" className={styles.surface} />
+            <rect x={x} width={width} height="420" fill={color} />
+            <rect x={x} width={width} height="5" fill={top} />
           </g>
         ))}
-        <rect x="60" y="406" width="524" height="50" className={styles.fill} />
+        <rect x="60" y="406" width="524" height="50" fill="url(#flow)" />
       </g>
       <g className={styles.shine}>
         <rect x="46" y="204" width="5" height="150" rx="2.5" />

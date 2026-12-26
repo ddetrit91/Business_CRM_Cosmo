@@ -13,7 +13,7 @@
 | Иконки | lucide-react |
 | Рисунки | свои SVG в `scene.tsx` и `shelf.tsx` |
 | Анимация | `motion` 15 (жидкость на полке), `@number-flow/react` 0.6 (смена выручки) |
-| Карта | Leaflet, плитки OpenStreetMap (`MAP_TILES_URL`) |
+| Карта | Leaflet; Яндекс Tiles API (`YANDEX_TILES_API_KEY`), запасные плитки OpenStreetMap (`MAP_TILES_URL`) |
 | Онлайн-оплата | `stripe` 23, только ключи `sk_test_` |
 | AI | Google Gemini API, свой клиент через `fetch`, модель `gemini-3.8-flash` (`AI_MODEL`) |
 | Календарь | MCP-сервер Google Calendar, свой клиент через `fetch` |
