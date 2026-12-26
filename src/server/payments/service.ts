@@ -168,7 +168,7 @@ async function applyLink(tx: Db, paymentId: string, state: LinkState, whenExpire
   if (state.status === "paid") {
     await set({ status: "succeeded", amount: state.amount, paymentRef: state.paymentRef, problem: null });
     await recordPayment(tx, actor, order, { amount: state.amount, method: "online", comment: null, externalId: state.externalId });
-    await notify(tx, { type: "online_paid", key: `online_paid:${payment.id}`, employees: [order.ownerId], href: `/orders/${order.id}`, params: { number: orderNumber(order.number), amount: state.amount } });
+    await notify(tx, { type: "online_paid", key: `online_paid:${payment.id}`, admins: true, employees: [order.ownerId], href: `/orders/${order.id}`, params: { number: orderNumber(order.number), amount: state.amount } });
     return;
   }
   if (!(OPEN as readonly string[]).includes(payment.status)) return;

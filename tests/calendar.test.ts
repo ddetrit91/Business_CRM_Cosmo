@@ -149,6 +149,15 @@ describe("События", () => {
     expect(await calendarDraft(db, delivery, planned)).toMatchObject({ isStale: false, saved: { ...planned, isSaved: true } });
   });
 
+  it("если в доставке нет времени, выбранное человеком не считается переносом", async () => {
+    const { save, must, db, delivery } = await connected();
+    await must(save({ from: "15:00", to: "16:00" }));
+    const planned = { day: tomorrow, from: null, to: null };
+    expect(await calendarDraft(db, delivery, planned)).toMatchObject({ isStale: false, saved: { from: "15:00", to: "16:00", isSaved: true } });
+    expect(await calendarDraft(db, delivery, { ...planned, day: later })).toMatchObject({ isStale: true });
+    expect(await calendarDraft(db, delivery, { ...planned, from: "12:00", to: "13:00" })).toMatchObject({ isStale: true });
+  });
+
   it("если ответ потерялся, повтор находит уже созданное событие", async () => {
     const { google, save, must, db, delivery } = await connected();
     google.state.losesReply = true;

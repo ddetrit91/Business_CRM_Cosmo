@@ -242,7 +242,9 @@ export async function calendarDraft(db: Db, subject: Subject, planned: { day: st
     from: planned.from ?? (isDelivery ? "09:00" : "10:00"),
     to: planned.to ?? (isDelivery ? "18:00" : "10:30"),
   };
-  const isStale = Boolean(link?.isSaved && isDelivery && (link.day !== suggested.day || link.fromTime !== suggested.from || link.toTime !== suggested.to));
+  // Сравнивается только то, что указано в самой доставке: время, которого в ней нет, человек выбрал сам.
+  const differs = (value: string | null | undefined, current: string) => Boolean(value) && value !== current;
+  const isStale = Boolean(link?.isSaved && isDelivery && (differs(planned.day, link.day) || differs(planned.from, link.fromTime) || differs(planned.to, link.toTime)));
   return { ...subject, isConnected: state.isConnected, suggested, saved: link ? { day: link.day, from: link.fromTime, to: link.toTime, isSaved: link.isSaved, hasEvent: Boolean(link.eventId) } : null, isStale };
 }
 export type CalendarDraft = NonNullable<Awaited<ReturnType<typeof calendarDraft>>>;

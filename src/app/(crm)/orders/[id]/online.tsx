@@ -11,6 +11,7 @@ import { useToast } from "@/components/toast";
 import { useForm } from "@/components/use-form";
 import type { OrderCard } from "@/server/orders/queries";
 import styles from "../orders.module.css";
+import { useLinkWatch } from "./use-link-watch";
 
 const PROBLEMS = ["insufficient_funds", "expired_card", "incorrect_cvc", "not_created"] as const;
 const isKnown = (code: string): code is (typeof PROBLEMS)[number] => (PROBLEMS as readonly string[]).includes(code);
@@ -21,8 +22,9 @@ export function OnlinePayments({ order }: { order: OrderCard }) {
   const { isEnabled, links, refunds } = order.online;
   // Старые неудачи интереса не представляют: достаточно последней ссылки.
   const link = links[0];
+  const isWaiting = order.canEdit && isEnabled && !!link && ["creating", "active", "processing"].includes(link.status);
+  useLinkWatch(link, isWaiting);
   if (!link && refunds.length === 0) return null;
-  const isOpen = link && ["creating", "active", "processing"].includes(link.status);
   return (
     <ul className={styles.online}>
       {link && (
@@ -32,7 +34,8 @@ export function OnlinePayments({ order }: { order: OrderCard }) {
           </p>
           {link.status === "active" && link.expiresAt && <small>{t("until", { date: formatDateTime(link.expiresAt) })}</small>}
           {link.problem && <small className={styles.problem}>{t(`problems.${isKnown(link.problem) ? link.problem : "declined"}`)}</small>}
-          {order.canEdit && isOpen && isEnabled && (
+          {isWaiting && <small>{t("watching")}</small>}
+          {isWaiting && (
             <div className={styles.buttons}>
               {link.url && <CopyButton url={link.url} />}
               <ActionButton path={`/payment-links/${link.id}/refresh`} method="POST" done={t("checked")}>

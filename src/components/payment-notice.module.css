@@ -1,0 +1,50 @@
+.slot {
+  position: fixed;
+  inset: 20px 20px auto auto;
+  z-index: 20;
+  display: grid;
+  gap: 10px;
+  width: min(400px, calc(100vw - 40px));
+}
+.card {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 14px;
+  align-items: start;
+  padding: 16px 12px 16px 18px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 18px;
+  box-shadow: 0 14px 40px rgb(30 10 36 / 0.28);
+  animation: arrive 0.32s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.card > svg {
+  color: var(--leaf);
+}
+.card p {
+  margin: 0 0 6px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.card button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.card button:hover {
+  color: var(--ink);
+  background: var(--paper);
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}

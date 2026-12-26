@@ -45,7 +45,8 @@ describe("Ссылка на оплату", () => {
     expect(after).toMatchObject({ remaining: 0, payment: "paid" });
     expect(after.transactions.filter((row: { method: string }) => row.method === "online")).toHaveLength(1);
     expect(await db.select().from(providerEvents)).toHaveLength(2);
-    expect((await notices(session.manager)).filter((type) => type === "online_paid")).toHaveLength(1);
+    // Узнают и ответственный, и администратор, каждый по одному разу.
+    for (const person of [session.manager, session.admin]) expect((await notices(person)).filter((type) => type === "online_paid")).toHaveLength(1);
   });
 
   it("не принимает сообщение с чужой подписью", async () => {
@@ -158,6 +159,23 @@ describe("Ссылка на оплату", () => {
     await must(link(id));
     await stripe.send("checkout.session.completed", { ...stripe.pay({ ...stripe.last() }), id: "cs_test_foreign" });
     expect((await order(id)).remaining).toBe(200_000);
+  });
+
+  it("открытый заказ сам узнаёт об оплате, даже если сообщение Stripe ещё не дошло", async () => {
+    const { confirmed, link, must, order, stripe, notices, session } = await start();
+    const id = await confirmed();
+    const created = await must(link(id));
+    const ask = (person = session.manager) => call(person, "POST", `/payment-links/${created.id}/refresh`, {});
+    expect((await must(ask())).status).toBe("active");
+    const page = stripe.pay(stripe.last());
+    expect((await must(ask())).status).toBe("succeeded");
+    // Повторный вопрос и опоздавшее сообщение ничего не добавляют.
+    await must(ask(session.admin));
+    expect(await stripe.send("checkout.session.completed", page)).toBe(200);
+    const after = await order(id);
+    expect(after).toMatchObject({ remaining: 0, payment: "paid" });
+    expect(after.transactions.filter((row: { method: string }) => row.method === "online")).toHaveLength(1);
+    for (const person of [session.manager, session.admin]) expect((await notices(person)).filter((type) => type === "online_paid")).toHaveLength(1);
   });
 
   it("раз в час находит оплату, сообщение о которой не дошло", async () => {

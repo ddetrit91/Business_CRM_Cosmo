@@ -6,12 +6,12 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 import { callApi } from "@/components/api";
-import { READ_EVENT } from "@/components/bell";
+import { NOTICES_EVENT } from "@/components/bell";
 import { useToast } from "@/components/toast";
 
 const read = async (body: { ids: number[] } | { upTo: number }, networkError: string) => {
   const result = await callApi("/notifications/read", "POST", body, networkError);
-  if (result.ok) window.dispatchEvent(new Event(READ_EVENT));
+  if (result.ok) window.dispatchEvent(new Event(NOTICES_EVENT));
   return result;
 };
 

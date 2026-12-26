@@ -1,7 +1,8 @@
 "use client";
 
-import { CalendarCheck, CalendarPlus, TriangleAlert } from "lucide-react";
+import { CalendarCheck, CalendarPlus, ExternalLink, TriangleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { Question } from "@/server/calendar/google";
 import type { CalendarDraft } from "@/server/calendar/service";
@@ -13,6 +14,9 @@ import styles from "./calendar-button.module.css";
 import { formatDay } from "./format";
 import { useForm } from "./use-form";
 
+/** Нужный день в Google Календаре. Событие увидит тот, кому открыли общий календарь. */
+const dayLink = (day: string) => `https://calendar.google.com/calendar/r/day/${day.split("-").map(Number).join("/")}`;
+
 /** Событие в календаре компании: сначала предпросмотр, создание — только по кнопке. */
 export function CalendarButton({ draft, title }: { draft: CalendarDraft; title: string }) {
   const t = useTranslations("calendar");
@@ -23,7 +27,13 @@ export function CalendarButton({ draft, title }: { draft: CalendarDraft; title: 
     <div className={styles.calendar}>
       {saved && isSaved && (
         <p>
-          <CalendarCheck size={18} aria-hidden /> {t("inCalendar", { day: formatDay(saved.day), from: saved.from, to: saved.to })}
+          <CalendarCheck size={18} aria-hidden />
+          <span>
+            {t("inCalendar", { day: formatDay(saved.day), from: saved.from, to: saved.to })}{" "}
+            <a className={styles.open} href={dayLink(saved.day)} target="_blank" rel="noreferrer">
+              {t("open")} <ExternalLink size={15} aria-hidden />
+            </a>
+          </span>
         </p>
       )}
       {saved && (!isSaved || isStale) && (
@@ -48,6 +58,7 @@ function EventDrawer({ draft, title, onClose }: { draft: CalendarDraft; title: s
   const t = useTranslations("calendar");
   const delivery = useTranslations("delivery");
   const finish = useFinish();
+  const router = useRouter();
   const { kind, id, saved, suggested, isStale } = draft;
   // Сохранённое время человек мог выбрать сам, поэтому оно важнее предложенного, пока доставку не перенесли.
   const start = saved && !isStale && saved.day >= today() ? { day: saved.day, from: saved.from, to: saved.to } : suggested;
@@ -64,6 +75,12 @@ function EventDrawer({ draft, title, onClose }: { draft: CalendarDraft; title: s
     return false;
   }
 
+  /** Без ответа Google событие не добавлено. Свежая страница сразу скажет об этом. */
+  function leave() {
+    onClose();
+    router.refresh();
+  }
+
   if (question) {
     return (
       <Drawer
@@ -73,9 +90,9 @@ function EventDrawer({ draft, title, onClose }: { draft: CalendarDraft; title: s
         pending={pending}
         error={error}
         onSubmit={save}
-        onClose={onClose}
+        onClose={leave}
       >
-        <p className={styles.note}>{t("confirmWhy")}</p>
+        <p className={styles.step}>{t("confirmWhy")}</p>
         <div className={styles.preview}><GoogleText text={question.message} /></div>
         {question.title && question.title !== question.message && <p>{question.title}</p>}
         {question.options.length > 1 && (
