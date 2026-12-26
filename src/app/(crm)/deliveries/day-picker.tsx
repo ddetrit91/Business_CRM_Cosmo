@@ -29,7 +29,7 @@ export function DayPicker({ day, today, previous, next, courier = "", couriers }
   }
 
   return (
-    <div className={styles.picker} aria-busy={isPending}>
+    <div data-guide="day" className={styles.picker} aria-busy={isPending}>
       <button type="button" className={table.icon} aria-label={t("previousDay")} title={t("previousDay")} onClick={() => open({ day: previous })}>
         <ChevronLeft size={22} aria-hidden />
       </button>

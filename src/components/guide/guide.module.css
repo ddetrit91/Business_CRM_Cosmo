@@ -1,0 +1,186 @@
+.open {
+  position: fixed;
+  right: 24px;
+  bottom: 32px;
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 8px 20px 8px 14px;
+  font-weight: 500;
+  color: var(--on-glass);
+  background: var(--glass);
+  border: 1px solid color-mix(in srgb, var(--amber) 45%, transparent);
+  border-radius: 999px;
+  box-shadow: 0 8px 26px rgb(30 10 36 / 0.28);
+  cursor: pointer;
+}
+.open svg {
+  color: var(--amber);
+}
+.open:hover {
+  border-color: var(--amber);
+}
+/* Справа внизу уже стоит значок ассистента. */
+.open[data-beside="true"] {
+  right: 104px;
+}
+.open[hidden] {
+  display: none;
+}
+/* Рамка не перехватывает нажатия: подсвеченным можно сразу пользоваться. */
+.ring {
+  position: fixed;
+  z-index: 14;
+  border: 3px solid var(--amber);
+  border-radius: 14px;
+  box-shadow: 0 0 0 200vmax rgb(25 8 31 / 0.5);
+  pointer-events: none;
+}
+.ring[hidden] {
+  display: none;
+}
+.card {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 15;
+  display: grid;
+  gap: 14px;
+  width: 400px;
+  height: fit-content;
+  padding: 20px 22px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 20px;
+  box-shadow: 0 18px 60px rgb(30 10 36 / 0.36);
+}
+.card:focus {
+  outline: none;
+}
+.card header {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.card h2 {
+  padding-top: 6px;
+}
+.card header button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -6px -10px 0 0;
+  padding: 0;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.card header button:hover {
+  color: var(--ink);
+}
+.progress {
+  height: 4px;
+  overflow: hidden;
+  background: var(--line);
+  border-radius: 2px;
+}
+.progress::after {
+  display: block;
+  height: 100%;
+  background: var(--amber);
+  border-radius: inherit;
+  transform: scaleX(var(--share));
+  transform-origin: 0 50%;
+  content: "";
+}
+.card footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: end;
+  gap: 8px;
+}
+.card footer > div {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+.card .back {
+  width: 44px;
+  padding: 0;
+  justify-content: center;
+}
+.stop {
+  min-height: 44px;
+  padding: 0;
+  font-size: 0.9375rem;
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.stop:hover {
+  color: var(--ink);
+}
+@media (max-width: 860px) {
+  .open,
+  .open[data-beside="true"] {
+    right: 14px;
+    bottom: calc(78px + env(safe-area-inset-bottom));
+    width: 48px;
+    padding: 0;
+    justify-content: center;
+  }
+  .open[data-beside="true"] {
+    right: 80px;
+  }
+  /* Внизу доставки у курьера закреплены кнопки результата. */
+  body:has([data-guide="result"]) .open {
+    bottom: calc(150px + env(safe-area-inset-bottom));
+  }
+  .open span {
+    display: none;
+  }
+  .card {
+    right: 10px;
+    bottom: calc(74px + env(safe-area-inset-bottom));
+    left: 10px;
+    width: auto;
+    padding: 14px 18px 16px;
+  }
+  /* Место, чтобы и нижние части страницы поднялись над карточкой. */
+  body:has(.card) {
+    padding-bottom: 50dvh;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .progress::after {
+    transition: transform 0.25s;
+  }
+  .card {
+    animation: appear 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes appear {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+}
+@media print {
+  .open,
+  .card,
+  .ring {
+    display: none;
+  }
+}

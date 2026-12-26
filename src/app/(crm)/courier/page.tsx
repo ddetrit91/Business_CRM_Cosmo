@@ -42,7 +42,7 @@ export default async function CourierPage() {
           </>
         )}
         {cash > 0 && (
-          <p className={styles.cash}>
+          <p data-guide="cash" className={styles.cash}>
             <span>{t("cash")}<small>{t("cashHint")}</small></span>
             <strong>{common("money", { value: formatNumber(cash) })}</strong>
           </p>

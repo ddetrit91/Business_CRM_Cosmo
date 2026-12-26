@@ -135,7 +135,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
           </section>
         </div>
         <div>
-          <section className={page.section}>
+          <section data-guide="work" className={page.section}>
             <h2>{t("clients.work")}</h2>
             <dl className={styles.facts}>
               <div>

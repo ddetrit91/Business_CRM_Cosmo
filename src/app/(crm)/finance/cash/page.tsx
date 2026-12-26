@@ -21,7 +21,7 @@ export default async function CashPage() {
       {couriers.length === 0 ? (
         <Empty scene="finance">{t("finance.noCash")}</Empty>
       ) : (
-        <table className={table.table}>
+        <table data-guide="couriers" className={table.table}>
           <thead>
             <tr>
               <th scope="col">{t("finance.columns.courier")}</th>

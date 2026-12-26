@@ -27,7 +27,7 @@ export function ResultPanel(props: Props) {
   const { jobs } = useOutbox();
   if (jobs.some((job) => job.deliveryId === props.deliveryId && !job.problem)) return <p className={styles.waiting}>{t("waitingOne")}</p>;
   return (
-    <div className={styles.result}>
+    <div data-guide="result" className={styles.result}>
       <DrawerButton label={t("done")} icon={<PackageCheck size={22} aria-hidden />} className="button primary">
         {(close) => <DoneDrawer {...props} onClose={close} />}
       </DrawerButton>

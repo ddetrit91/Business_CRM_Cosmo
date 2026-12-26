@@ -11,7 +11,7 @@ export function Tabs({ label, current, children }: { label: string; current: str
     if (nav.current && active) nav.current.scrollLeft = active.offsetLeft - (nav.current.clientWidth - active.offsetWidth) / 2;
   }, [current]);
   return (
-    <nav ref={nav} className={styles.tabs} aria-label={label}>
+    <nav ref={nav} data-guide="tabs" className={styles.tabs} aria-label={label}>
       {children}
     </nav>
   );

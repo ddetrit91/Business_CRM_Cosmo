@@ -11,7 +11,7 @@ type Props = { clientId: string; bonuses: Awaited<ReturnType<typeof clientBonuse
 export function Bonuses({ clientId, bonuses, isAdmin }: Props) {
   const t = useTranslations("clients");
   return (
-    <section className={page.section}>
+    <section data-guide="bonuses" className={page.section}>
       <div className={page.sectionHead}>
         <h2>{t("bonuses")}</h2>
         {isAdmin && <AdjustBonusButton clientId={clientId} balance={bonuses.balance} />}

@@ -45,7 +45,7 @@ export default async function DeliveriesPage({ searchParams }: Props) {
       </header>
 
       {plan.failed.length > 0 && (
-        <section className={styles.urgent}>
+        <section data-guide="back" className={styles.urgent}>
           <h2>{t("toAccept")}</h2>
           <p className={page.muted}>{t("toAcceptHint")}</p>
           <ul className={styles.rows}>
@@ -63,7 +63,7 @@ export default async function DeliveriesPage({ searchParams }: Props) {
       )}
 
       {plan.waiting.length > 0 && (
-        <section className={page.section}>
+        <section data-guide="waiting" className={page.section}>
           <h2>{t("waiting")}</h2>
           <ul className={styles.rows}>
             {plan.waiting.map((order) => (
@@ -81,7 +81,7 @@ export default async function DeliveriesPage({ searchParams }: Props) {
 
       <section className={page.section}>
         <DayPicker day={filter.day} today={today()} previous={addDays(filter.day, -1)} next={addDays(filter.day, 1)} courier={filter.courier} couriers={couriers} />
-        <nav className={page.tabs} aria-label={t("title")}>
+        <nav data-guide="tabs" className={page.tabs} aria-label={t("title")}>
           <Link href={viewLink()} aria-current={isMap ? undefined : "page"}>{t("list")}</Link>
           <Link href={viewLink("map")} aria-current={isMap ? "page" : undefined}>{t("map")}</Link>
         </nav>

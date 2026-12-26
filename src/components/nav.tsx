@@ -82,7 +82,7 @@ export function Nav({ access }: { access: Access }) {
 
   const [main, ...rest] = GROUPS;
   return (
-    <nav ref={nav} aria-label={t("label")} className={styles.nav}>
+    <nav ref={nav} data-guide="menu" aria-label={t("label")} className={styles.nav}>
       {group(main)}
       {/* На телефоне в нижней панели помещается только ежедневная работа. Остальное открывает кнопка «Ещё». */}
       {access !== "courier" && (

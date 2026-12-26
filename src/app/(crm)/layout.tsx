@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { AssistantWidget } from "@/components/assistant/widget";
 import { Bell } from "@/components/bell";
+import { Guide } from "@/components/guide/guide";
 import { GlobalSearch } from "@/components/global-search";
 import { Logo } from "@/components/logo";
 import { LogoutButton } from "@/components/logout-button";
@@ -33,6 +34,7 @@ export default async function CrmLayout({ children }: { children: ReactNode }) {
     unreadCount(await getDb(), actor),
     currentMenu(),
   ]);
+  const hasAssistant = !isCourier(actor) && isAssistantEnabled();
   const user = { name: actor.fullName, position: actor.position };
   return (
     <div className={styles.shell}>
@@ -43,7 +45,7 @@ export default async function CrmLayout({ children }: { children: ReactNode }) {
         {menu === "classic" && <UserLink {...user} className={styles.account} />}
         {!isCourier(actor) && (
           <div className={styles.quick}>
-            <Link href="/orders/new" className={styles.create}>
+            <Link href="/orders/new" data-guide="create" className={styles.create}>
               <Plus size={20} aria-hidden /> {orders("add")}
             </Link>
             <GlobalSearch />
@@ -64,7 +66,8 @@ export default async function CrmLayout({ children }: { children: ReactNode }) {
           <MapTiles url={mapTilesUrl()}>{children}</MapTiles>
         </ToastProvider>
       </main>
-      {!isCourier(actor) && isAssistantEnabled() && <AssistantWidget isAdmin={actor.role === "admin"} />}
+      {hasAssistant && <AssistantWidget isAdmin={actor.role === "admin"} />}
+      <Guide isBesideAssistant={hasAssistant} />
     </div>
   );
 }

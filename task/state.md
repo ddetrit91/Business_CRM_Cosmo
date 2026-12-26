@@ -1,6 +1,6 @@
 # Состояние проекта
 
-Обновлено: 26.12.2026. Git-репозиторий ещё не создан.
+Обновлено: 26.12.2026. Код на GitHub, ветка `main`, сайт на Vercel обновляется сам.
 
 **Сейчас:** готовы все восемь этапов из SPEC, выгрузка в Excel, утренняя сводка и состояния товара (резерв, в пути, продан). Ассистент работает на Google Gemini с ключом владельца. Добавлен вид интерфейса с рисунками, прежний включается в профиле. Stripe проверен настоящей тестовой оплатой. Google Calendar подключён через сервис-аккаунт к общему календарю «Доставки»: чтение и вопрос Google проверены на настоящем сервере, запись после согласия человека ещё нет. Что осталось до запуска — в [todo.md](todo.md).
 
@@ -25,6 +25,7 @@
 - `src/app/(auth)`, `src/app/(crm)` — страницы. `src/components/` — общие части: `drawer` и `use-form` для форм, `table.module.css`, `list-filters`, `pager`, `toast`, `flask` (уровень остатка).
 - `src/components/scene.tsx` — рисунки разделов и пустых списков, `shelf.tsx` — полка на главной. Вид задаёт `data-design` на `<html>` (`new` или `classic`, cookie `crm_design`): новые стили пишутся под `:global(:root[data-design="new"])`, общие правила не меняются.
 - `src/components/assistant/` — `talk.tsx` (разговор, общий для раздела и окна), `widget.tsx` (значок и окно поверх CRM, подключены в `(crm)/layout.tsx`).
+- `src/components/guide/` — подсказки для новичка: `pages.ts` (адрес → шаги), `guide.tsx` (кнопка и карточка). Тексты в `guide.pages`, места на страницах отмечены `data-guide`.
 - `src/app/(crm)/product-mix.tsx` — «пирог» и лидеры на главной, расчёт `productMix` в `src/server/analytics/service.ts`.
 - Меню: `src/components/nav.tsx`, `user-card.tsx`, `shell.module.css`. Вид задаёт `data-menu` на `<html>` (`classic` по умолчанию или `floating`, cookie `crm_menu`).
 - `src/app/fonts.ts` — шрифты из `src/app/fonts/`, порядок наборов задан в `globals.css`.

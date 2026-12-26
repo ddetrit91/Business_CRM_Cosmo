@@ -62,7 +62,7 @@ export function ReceiptForm({ products, expiryTracking, today }: Props) {
         <TextField label={t("receivedOn")} type="date" max={today} {...bind("receivedOn")} />
         <TextField label={t("comment")} {...bind("comment")} />
       </div>
-      <div className={styles.lines}>
+      <div data-guide="lines" className={styles.lines}>
         {lines.map((line, index) => {
           const needsExpiry = expiryTracking && products.find((product) => product.id === line.productId)?.tracksExpiry !== false;
           const errorOf = (field: string) => fieldErrors[`items.${index}.${field}`];

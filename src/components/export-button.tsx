@@ -38,7 +38,7 @@ export function ExportButton({ report, params = {} }: { report: ReportName; para
   }
 
   return (
-    <button type="button" className="button" disabled={pending} onClick={download}>
+    <button type="button" data-guide="export" className="button" disabled={pending} onClick={download}>
       <Download size={18} aria-hidden /> {t(pending ? "reports.preparing" : "reports.download")}
     </button>
   );

@@ -92,7 +92,7 @@ async function Sales({ actor, period, isNew, children }: { actor: Actor; period:
   return (
     <section className={styles.sales}>
       <div className={styles.front} data-side={hasChart}>
-        <div className={styles.main}>
+        <div data-guide="sales" className={styles.main}>
           <ShelfPanel className={styles.lead}>
             <h2>{t(isAdmin ? "revenue" : "ownSales")}</h2>
             <p>
@@ -157,7 +157,7 @@ async function Tiles({ actor }: { actor: Actor }) {
     { name: "deliveries", value: orders.shipping, href: "/deliveries" },
   ] as const;
   return (
-    <ul className={styles.tiles} aria-label={t("home.tiles.label")}>
+    <ul data-guide="tiles" className={styles.tiles} aria-label={t("home.tiles.label")}>
       {tiles.map(({ name, value, href }) => (
         <li key={name}>
           <Link href={href}>
@@ -256,7 +256,7 @@ async function Attention({ actor }: { actor: Actor }) {
   ] as const;
   const urgent = items.filter((item) => item.count > 0);
   return (
-    <section>
+    <section data-guide="attention">
       <h2>{t("attention")}</h2>
       {urgent.length === 0 ? (
         <p className={styles.calm}>{t("calm")}</p>

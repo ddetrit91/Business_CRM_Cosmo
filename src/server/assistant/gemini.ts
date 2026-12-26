@@ -7,6 +7,7 @@ const DEFAULT_MODEL = "gemini-3.8-flash";
 /** Вместе с размышлениями модели. */
 const MAX_TOKENS = 8_000;
 const RETRY_AFTER = 1_000;
+const RETRIES = 2;
 
 type Json = Record<string, unknown>;
 /** Кроме этих полей модель присылает подпись размышлений. Её возвращают вместе с частью без изменений. */
@@ -34,7 +35,7 @@ export function toDeclaration({ name, description, input }: { name: string; desc
   return { name, description, parametersJsonSchema: schema };
 }
 
-/** Один ответ модели. Временный сбой повторяется один раз. */
+/** Один ответ модели. Временный сбой, например перегрузка у Google, повторяется с растущей паузой. */
 export async function generate(input: { system: string; tools: FunctionDeclaration[]; contents: Content[]; effort: Effort }, signal: AbortSignal) {
   const model = process.env.AI_MODEL?.trim() || DEFAULT_MODEL;
   const body = JSON.stringify({
@@ -45,16 +46,18 @@ export async function generate(input: { system: string; tools: FunctionDeclarati
     toolConfig: { functionCallingConfig: { mode: "VALIDATED" } },
     generationConfig: { maxOutputTokens: MAX_TOKENS, thinkingConfig: { thinkingLevel: input.effort } },
   });
-  const send = () => request(`${API_URL}/${encodeURIComponent(model)}:generateContent`, { method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": apiKey() }, body, signal });
+  const send = () =>
+    request(`${API_URL}/${encodeURIComponent(model)}:generateContent`, { method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": apiKey() }, body, signal }).catch((error: unknown) => {
+      if (signal.aborted) throw error;
+      return null;
+    });
 
-  let response = await send().catch((error: unknown) => {
-    if (signal.aborted) throw error;
-    return null;
-  });
-  if (!response || response.status === 429 || response.status >= 500) {
-    await new Promise((resolve) => setTimeout(resolve, RETRY_AFTER));
+  let response = await send();
+  for (let attempt = 1; attempt <= RETRIES && (!response || response.status === 429 || response.status >= 500); attempt++) {
+    await new Promise((resolve) => setTimeout(resolve, RETRY_AFTER * attempt));
     response = await send();
   }
+  if (!response) throw new GeminiError("нет связи");
   if (!response.ok) throw new GeminiError(`${response.status} ${await reasonOf(response)}`);
   const { candidates, promptFeedback } = (await response.json()) as Reply;
   return { parts: candidates?.[0]?.content?.parts ?? [], finishReason: candidates?.[0]?.finishReason ?? "", isBlocked: Boolean(promptFeedback?.blockReason) };

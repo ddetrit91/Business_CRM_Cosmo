@@ -17,7 +17,7 @@ export const periodParams = ({ period, from, to }: Period): Record<string, strin
 export function PeriodPicker({ path, period, extra = {} }: { path: string; period: Period; extra?: Record<string, string> }) {
   const t = useTranslations("analytics");
   return (
-    <div className={styles.picker}>
+    <div data-guide="period" className={styles.picker}>
       <nav aria-label={t("period")}>
         {PRESETS.map((name) => (
           <Link key={name} href={`${path}?${new URLSearchParams({ ...extra, period: name })}`} aria-current={period.period === name ? "true" : undefined} scroll={false}>

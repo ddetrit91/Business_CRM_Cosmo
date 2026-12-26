@@ -157,9 +157,9 @@ const ORDER_STATES = ["active", "unpaid", "draft", "confirmed", "packing", "ship
 export const ORDER_TOOLS = [
   tool(
     "find_orders",
-    "Список заказов по состоянию, клиенту и дням. Возвращает общее количество и последние 20.",
+    "Список заказов по состоянию, клиенту и дням. Возвращает общее количество и последние 20. Подходит и для вопросов о неоплаченных заказах: state unpaid.",
     z.object({
-      state: z.enum(ORDER_STATES).describe("active — в работе, unpaid — ещё не оплачены полностью, all — все"),
+      state: z.enum(ORDER_STATES).describe("active — в работе, unpaid — все не оплаченные полностью, и отправленные, и ещё нет, all — все"),
       search: z.string().nullable().describe("Имя клиента, салон или номер заказа. Иначе null"),
       from: z.string().nullable().describe("С какого дня, вида 2026-12-01: для delivered — день доставки, для остальных — день создания. Иначе null"),
       to: z.string().nullable().describe("По какой день включительно. Иначе null"),
@@ -192,7 +192,7 @@ export const ORDER_TOOLS = [
       source: { page: "order", href: `/orders/${found.id}` },
     };
   }),
-  tool("get_unpaid_orders", "Заказы, по которым клиент должен деньги: товар уже передан, а оплачено не всё. overdue — только с просроченной оплатой.", z.object({ kind: z.enum(["debt", "overdue"]) }), async ({ db, actor }, { kind }) => {
+  tool("get_order_debts", "Только долги: товар уже передан клиенту, а оплачено не всё. Это не все неоплаченные заказы: для них find_orders со state unpaid. overdue — только с просроченной оплатой.", z.object({ kind: z.enum(["debt", "overdue"]) }), async ({ db, actor }, { kind }) => {
     const [{ items, total }, { overdueDays }] = await Promise.all([listOrders(db, actor, { ...orderFilter, state: kind }), getSettings(db)]);
     return { data: { total, overdueAfterDays: overdueDays, orders: items.slice(0, LIMIT).map(orderRow) }, source: { page: "orders", href: `/orders?state=${kind}` } };
   }),

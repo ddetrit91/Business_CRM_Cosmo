@@ -23,7 +23,7 @@ export async function InventoryHeader({ current, isAdmin, children }: Props) {
         <h1>{t("title")}</h1>
         <div className={styles.actions}>{children}</div>
       </header>
-      <nav className={styles.tabs} aria-label={t("sections")}>
+      <nav data-guide="tabs" className={styles.tabs} aria-label={t("sections")}>
         {TABS.filter((tab) => isAdmin || !tab.adminOnly).map((tab) => (
           <Link key={tab.name} href={tab.href} aria-current={tab.name === current ? "page" : undefined}>
             {t(`tabs.${tab.name}`)}

@@ -135,7 +135,7 @@ export function AssistantWidget({ isAdmin }: { isAdmin: boolean }) {
 
   return (
     <>
-      <button ref={toggle} type="button" hidden={isOwnPage} className={`${styles.toggle} ${styles.ripple}`} data-open={isOpen} aria-expanded={isOpen} aria-label={news ? `${t("widget.open")}. ${t(`widget.${news}`)}` : t("widget.open")} title={t("widget.open")} onClick={isOpen ? close : open}>
+      <button ref={toggle} data-guide="assistant" type="button" hidden={isOwnPage} className={`${styles.toggle} ${styles.ripple}`} data-open={isOpen} aria-expanded={isOpen} aria-label={news ? `${t("widget.open")}. ${t(`widget.${news}`)}` : t("widget.open")} title={t("widget.open")} onClick={isOpen ? close : open}>
         <Agent isThinking={sending !== null} />
         {news && <span className={styles.news} />}
       </button>

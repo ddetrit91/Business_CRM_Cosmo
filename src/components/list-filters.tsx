@@ -42,7 +42,7 @@ export function ListFilters({ search, selects }: { search?: string; selects: Sel
   }, [applied]);
 
   return (
-    <div className={styles.filters} aria-busy={isPending}>
+    <div data-guide="filters" className={styles.filters} aria-busy={isPending}>
       {search && <TextField label={search} type="search" value={query} onChange={(event) => setQuery(event.target.value)} />}
       {selects.map(({ name, label, fallback, options }) => (
         <SelectField

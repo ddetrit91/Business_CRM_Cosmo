@@ -78,7 +78,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
       </header>
 
       <div className={styles.overview}>
-        <section className={styles.stock}>
+        <section data-guide="level" className={styles.stock}>
           <Flask {...product} size={104} />
           <dl>
             <div className={styles.main}>

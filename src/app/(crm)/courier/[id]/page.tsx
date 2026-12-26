@@ -49,7 +49,7 @@ export default async function CourierDeliveryPage({ params }: { params: Promise<
       </header>
 
       {delivery.phone && (
-        <section className={styles.contact}>
+        <section data-guide="contact" className={styles.contact}>
           <p>
             {delivery.clientName}
             <small>{formatPhone(delivery.phone)}</small>
@@ -89,7 +89,7 @@ export default async function CourierDeliveryPage({ params }: { params: Promise<
       </section>}
 
       {isOpen && (
-        <p className={styles.money}>
+        <p data-guide="collect" className={styles.money}>
           <span>{t(delivery.toCollect > 0 ? "collect" : "nothingToCollect")}</span>
           {delivery.toCollect > 0 && <strong>{common("money", { value: formatNumber(delivery.toCollect) })}</strong>}
         </p>

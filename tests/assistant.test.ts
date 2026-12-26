@@ -99,7 +99,7 @@ describe("Ответы ассистента", () => {
     const { number } = await shop.order(id);
     const { requests } = createModel({
       ask_clients: [["find_clients", { search: null, state: "all" }], ["get_client_summary", { client: "Тест Клиент" }], ["get_bonus_balance", { client: "Тест Клиент" }], ["get_inactive_clients", {}], ["get_debtors", {}]],
-      ask_orders: [["get_order", { number }], ["find_orders", { state: "all", search: null, from: null, to: null }], ["get_delivery_status", {}], ["get_unpaid_orders", { kind: "debt" }]],
+      ask_orders: [["get_order", { number }], ["find_orders", { state: "all", search: null, from: null, to: null }], ["get_delivery_status", {}], ["get_order_debts", { kind: "debt" }]],
       ask_stock: [["get_stock", { product: "AA-1" }], ["get_low_stock", {}], ["get_expiring_stock", {}], ["get_stock_movements", { product: "AA-1" }], ["get_slow_products", { days: "30" }]],
       ask_analytics: [["get_order_stats", week], ["get_returns", week]],
     });

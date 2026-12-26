@@ -59,7 +59,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
         </Link>
         <div className={page.header}>
           <h1>{order.number}</h1>
-          <div className={page.actions}>
+          <div data-guide="actions" className={page.actions}>
             <OrderActions order={order} isAdmin={isAdmin} couriers={couriers} picks={picks} />
           </div>
         </div>
@@ -119,7 +119,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
         </div>
 
         <div>
-          <section className={`${page.section} ${styles.money}`}>
+          <section data-guide="payment" className={`${page.section} ${styles.money}`}>
             <div className={page.sectionHead}>
               <h2>{t("orders.payment")}</h2>
               {order.payment && <PaymentLabel payment={order.payment} />}
@@ -198,7 +198,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
             )}
           </section>
 
-          <section className={page.section}>
+          <section data-guide="delivery" className={page.section}>
             <h2>{t("orders.delivery")}</h2>
             <p>
               {order.address ?? t("orders.noAddress")}

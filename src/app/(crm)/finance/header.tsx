@@ -33,7 +33,7 @@ export async function FinanceHeader({ actor, current, children }: { actor: Actor
         <h1>{t("finance.title")}</h1>
         {children}
       </header>
-      <ul className={styles.totals}>
+      <ul data-guide="totals" className={styles.totals}>
         {totals.map(({ key, value, href }) => (
           <li key={key}>
             <Link href={href} className={value > 0 && (key === "overdue" || key === "toRefund") ? styles.alert : undefined}>
