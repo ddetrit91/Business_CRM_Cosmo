@@ -1,0 +1,41 @@
+.calendar {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+.calendar p {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 0.9375rem;
+  color: var(--muted);
+}
+.calendar svg {
+  flex: none;
+  margin-top: 2px;
+}
+.calendar .warn {
+  color: var(--amber-ink);
+}
+.preview {
+  display: grid;
+  gap: 2px;
+  padding-left: 16px;
+  border-left: 3px solid var(--amber);
+}
+.preview dt,
+.note {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.preview dd {
+  margin: 0;
+}
+.preview dd:not(:last-child) {
+  margin-bottom: 8px;
+}
+.time {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}

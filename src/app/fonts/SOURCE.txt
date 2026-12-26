@@ -1,0 +1,11 @@
+Geologica v5 и Golos Text v7, лицензия SIL Open Font License 1.1 (https://openfontlicense.org).
+Скачаны 26.12.2026 с Google Fonts: fonts.googleapis.com/css2, файлы с fonts.gstatic.com.
+Наборы символов: latin, cyrillic, cyrillic-ext (узбекские буквы ў, қ, ғ, ҳ).
+
+SHA-256:
+73249ccb96d45b9fb3cc3a5fb531b045e990d841216f63e63430ea920f686206  geologica-cyrillic-ext.woff2
+a7dc739efa0c2d4066164b40b15276440978d8efb6003b5f10a6b9c3e5c1cd30  geologica-cyrillic.woff2
+b14f1edee95a57f8782d505232e54584c80c673acbd25a0e7c6366332977b47d  geologica-latin.woff2
+70cf502d77aa23c8a573db8853f20a8db705d18414d170f257a9e939113aad47  golos-text-cyrillic-ext.woff2
+17d048ca05cb1218af3c0d6dcdf882989e6d1cc5dcb598ea50eaf54850ff7229  golos-text-cyrillic.woff2
+9a69d0aa4734c4022224c002a3d944a702e0204972a49d892789f5668b922c2a  golos-text-latin.woff2

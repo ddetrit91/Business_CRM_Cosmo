@@ -1,0 +1,88 @@
+.dialog {
+  width: min(100% - 32px, 620px);
+  max-height: min(80dvh, 640px);
+  margin: 10dvh auto auto;
+  padding: 0;
+  color: var(--ink);
+  background: var(--surface);
+  border: 0;
+  border-radius: 16px;
+}
+.dialog[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+}
+.dialog::backdrop {
+  background: rgb(30 10 36 / 0.55);
+}
+.dialog form {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 12px 12px 20px;
+  border-bottom: 1px solid var(--line);
+}
+.dialog form svg {
+  flex: none;
+  color: var(--muted);
+}
+.dialog input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  font: inherit;
+  font-size: 1.0625rem;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  outline: 0;
+}
+.dialog input::-webkit-search-cancel-button {
+  display: none;
+}
+.results {
+  display: grid;
+  gap: 18px;
+  align-content: start;
+  padding: 18px 20px 20px;
+  overflow-y: auto;
+}
+.results p {
+  color: var(--muted);
+}
+.results p[role="alert"] {
+  color: var(--danger);
+}
+.results h2 {
+  margin-bottom: 4px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+.results ul {
+  padding: 0;
+  list-style: none;
+}
+.results a {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  align-items: baseline;
+  justify-content: space-between;
+  min-height: 44px;
+  margin-inline: -10px;
+  padding: 10px;
+  color: var(--ink);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  border-radius: 10px;
+}
+.results a:hover,
+.results a:focus-visible {
+  background: var(--plum-soft);
+}
+.results small {
+  font-size: 0.875rem;
+  color: var(--muted);
+}

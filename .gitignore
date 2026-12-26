@@ -1,0 +1,28 @@
+# Секреты
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+service-account*.json
+.claude/settings.local.json
+
+# Локальная база
+.data/
+*.db
+*.sqlite
+
+# Сборка и зависимости
+node_modules/
+.next/
+out/
+build/
+dist/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Логи
+logs/
+*.log

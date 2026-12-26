@@ -1,0 +1,60 @@
+.form {
+  display: grid;
+  gap: 40px;
+}
+.form section {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  align-items: start;
+  gap: 22px 32px;
+}
+.form section > :is(h2, p) {
+  grid-column: 1 / -1;
+}
+.form button {
+  justify-self: start;
+}
+.connections {
+  display: grid;
+  gap: 16px;
+  margin-top: 48px;
+}
+.connections ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+  gap: 0 40px;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+.connections li {
+  display: flex;
+  gap: 14px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.connections svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--muted);
+}
+.connections .ready {
+  color: var(--leaf);
+}
+.connections h3 {
+  font-size: 1.0625rem;
+}
+.connections p {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.connections p.failed {
+  color: var(--danger);
+}
+.connections code {
+  font-size: 0.875rem;
+  color: var(--ink);
+}
+.connections button {
+  margin-top: 12px;
+}

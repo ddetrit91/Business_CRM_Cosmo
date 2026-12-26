@@ -1,0 +1,247 @@
+.urgent {
+  display: grid;
+  gap: 10px;
+  padding: 24px clamp(18px, 2.4vw, 28px);
+  background: var(--amber-soft);
+  border-radius: 22px;
+}
+.urgent .rows li {
+  border-color: color-mix(in srgb, var(--amber) 35%, transparent);
+}
+.rows {
+  padding: 0;
+  list-style: none;
+}
+.rows li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.rows li > span {
+  flex: 1 1 260px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rows small,
+.route small,
+.attempts small {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.picker {
+  display: grid;
+  grid-template-columns: 44px 170px 44px auto minmax(150px, 240px);
+  align-items: end;
+  justify-content: start;
+  gap: 8px;
+}
+.picker > :last-child {
+  grid-column: 5;
+  margin-left: 12px;
+}
+
+/* Маршрут курьера — трубка: жидкость доходит до последней доставленной остановки. */
+.routes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+  gap: 36px clamp(28px, 4vw, 56px);
+  padding-top: 10px;
+}
+.route {
+  display: grid;
+  align-content: start;
+  gap: 18px;
+}
+/* Один курьер на экране: его остановки занимают всю ширину, кнопки стоят справа. */
+.route:only-child {
+  grid-column: 1 / -1;
+}
+@media (min-width: 1100px) {
+  .route:only-child li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .route:only-child li > * {
+    grid-column: 1;
+  }
+  .route:only-child li > div {
+    display: flex;
+    grid-area: 1 / 2 / span 4;
+    align-items: start;
+    margin-top: 0;
+  }
+}
+.route header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.route header span {
+  flex: none;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.route ol {
+  padding: 0;
+  list-style: none;
+}
+.route li {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  padding: 0 0 26px 34px;
+  overflow-wrap: anywhere;
+}
+.route li::before {
+  position: absolute;
+  top: 6px;
+  bottom: -6px;
+  left: 6px;
+  width: 8px;
+  background: var(--line);
+  content: "";
+}
+.route li:last-child::before {
+  bottom: auto;
+  height: 18px;
+}
+.route li::after {
+  position: absolute;
+  top: 3px;
+  left: 1px;
+  width: 18px;
+  height: 18px;
+  background: var(--paper);
+  border: 3px solid var(--line-strong);
+  border-radius: 6px;
+  content: "";
+}
+.route [data-state="delivered"]::before {
+  background: var(--amber);
+}
+.route [data-state="delivered"]::after {
+  background: var(--amber);
+  border-color: var(--amber);
+}
+.route [data-state="in_transit"]::after {
+  border-color: var(--amber);
+}
+.route li > p:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+.route strong,
+.attempts strong {
+  font-weight: 500;
+}
+.route li > div {
+  margin-top: 6px;
+}
+
+.attempts {
+  display: grid;
+  gap: 16px;
+  padding: 0;
+  list-style: none;
+}
+.attempts li {
+  padding-left: 16px;
+  border-left: 3px solid var(--line-strong);
+}
+.attempts li:first-child {
+  border-color: var(--amber);
+}
+.attemptHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+.interval {
+  align-items: start;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+}
+
+.photoField {
+  display: grid;
+  gap: 10px;
+}
+.photoField strong {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.photoField p {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.photoField .wrong {
+  color: var(--danger);
+}
+.camera {
+  position: relative;
+  justify-self: start;
+}
+.camera input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.camera:focus-within {
+  outline: 3px solid var(--amber);
+  outline-offset: 2px;
+}
+.photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 6px 0 0;
+  list-style: none;
+}
+.photos li {
+  position: relative;
+  padding: 0;
+  border: 0;
+}
+.photos img {
+  display: block;
+  width: 88px;
+  height: 88px;
+  object-fit: cover;
+  background: var(--line);
+  border-radius: 12px;
+}
+.photos button {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: var(--on-plum);
+  background: var(--plum);
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+@media (max-width: 860px) {
+  .picker {
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+  }
+  .picker > :nth-child(n + 4) {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+}

@@ -1,0 +1,54 @@
+.list {
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line-strong);
+}
+.list li {
+  border-bottom: 1px solid var(--line);
+}
+.list a {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 20px;
+  align-items: baseline;
+  padding: 14px 8px 14px 24px;
+  color: var(--muted);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.list a:hover {
+  color: var(--plum);
+}
+.list time {
+  font-size: 0.875rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.list [data-new="true"] a {
+  font-weight: 500;
+  color: var(--ink);
+}
+.list [data-new="true"] a:hover {
+  color: var(--plum);
+}
+.list [data-new="true"] time {
+  font-weight: 400;
+}
+/* Непрочитанное отмечено каплей, прочитанное высыхает. */
+.list [data-new="true"] a::before {
+  position: absolute;
+  top: 21px;
+  left: 4px;
+  width: 10px;
+  height: 10px;
+  background: var(--amber);
+  border-radius: 50% 50% 50% 0;
+  rotate: 135deg;
+  content: "";
+}
+@media (max-width: 560px) {
+  .list a {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

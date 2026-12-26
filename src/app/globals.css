@@ -1,0 +1,200 @@
+/* Палитра: слива и янтарное аптечное стекло на холодном фарфоре. */
+:root {
+  /* Последним идёт набор с запасным шрифтом. */
+  --font-display: var(--font-display-cyrillic-ext), var(--font-display-cyrillic), var(--font-display-latin);
+  --font-text: var(--font-text-cyrillic-ext), var(--font-text-cyrillic), var(--font-text-latin);
+  color-scheme: light;
+  --ink: #26142d;
+  --muted: #6b5c74;
+  --paper: #f3f1f7;
+  --surface: #ffffff;
+  --field: #ffffff;
+  --line: #e2dcea;
+  --line-strong: #c9bfd4;
+  --plum: #6a2454;
+  --plum-hover: #541a42;
+  --on-plum: #ffffff;
+  --plum-soft: #f3e4ee;
+  --amber: #e39a2d;
+  --chart: #b8741a;
+  --amber-ink: #85510a;
+  --amber-soft: #fbeed8;
+  --leaf: #1e6b58;
+  --leaf-soft: #dcefe9;
+  --danger: #b0263c;
+  --danger-soft: #fbe6e9;
+  --glass: #321539;
+  --glass-deep: #260f2c;
+  --on-glass: #f3e9f4;
+  --on-glass-muted: #c3adc9;
+  /* Куски «пирога». Проверены на различимость при дальтонизме, 0 — «Остальные». */
+  --pie-1: #cf8410;
+  --pie-2: #7a3688;
+  --pie-3: #38a48c;
+  --pie-4: #c23a72;
+  --pie-5: #4a78d8;
+  --pie-0: #8b7f95;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #f1e8f4;
+  --muted: #b3a2bc;
+  --paper: #1f1226;
+  --surface: #2a1933;
+  --field: #231429;
+  --line: #41294c;
+  --line-strong: #644873;
+  --plum: #e59acb;
+  --plum-hover: #f0b4dc;
+  --on-plum: #34102a;
+  --plum-soft: #4a2446;
+  --chart: #cf8a22;
+  --amber-ink: #f2bd6c;
+  --amber-soft: #46301b;
+  --leaf: #82d3bc;
+  --leaf-soft: #1e4039;
+  --danger: #ff9dab;
+  --danger-soft: #4d1d2a;
+  --glass: #190d1f;
+  --glass-deep: #130918;
+  --pie-1: #cf8a22;
+  --pie-2: #8f5bd0;
+  --pie-3: #3fae92;
+  --pie-4: #c9447c;
+  --pie-5: #6f9cf0;
+  --pie-0: #85758e;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] {
+    color-scheme: dark;
+    --ink: #f1e8f4;
+    --muted: #b3a2bc;
+    --paper: #1f1226;
+    --surface: #2a1933;
+    --field: #231429;
+    --line: #41294c;
+    --line-strong: #644873;
+    --plum: #e59acb;
+    --plum-hover: #f0b4dc;
+    --on-plum: #34102a;
+    --plum-soft: #4a2446;
+    --chart: #cf8a22;
+    --amber-ink: #f2bd6c;
+    --amber-soft: #46301b;
+    --leaf: #82d3bc;
+    --leaf-soft: #1e4039;
+    --danger: #ff9dab;
+    --danger-soft: #4d1d2a;
+    --glass: #190d1f;
+    --glass-deep: #130918;
+    --pie-1: #cf8a22;
+    --pie-2: #8f5bd0;
+    --pie-3: #3fae92;
+    --pie-4: #c9447c;
+    --pie-5: #6f9cf0;
+    --pie-0: #85758e;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  min-height: 100dvh;
+  font-family: var(--font-text), system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--paper);
+}
+input,
+select,
+textarea,
+button {
+  font: inherit;
+  letter-spacing: inherit;
+}
+h1,
+h2,
+h3 {
+  font-family: var(--font-display), var(--font-text), sans-serif;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.375rem);
+}
+h2 {
+  font-size: 1.25rem;
+}
+h3 {
+  font-size: 1.0625rem;
+}
+a {
+  color: var(--plum);
+  text-underline-offset: 3px;
+}
+:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 2px;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 9px 20px;
+  font-weight: 500;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, transform 0.1s;
+}
+.button:hover {
+  border-color: var(--muted);
+}
+.button:active {
+  transform: scale(0.98);
+}
+.button.danger {
+  color: var(--danger);
+  border-color: currentColor;
+}
+.button.primary {
+  color: var(--on-plum);
+  background: var(--plum);
+  border-color: var(--plum);
+}
+.button.primary:hover {
+  background: var(--plum-hover);
+  border-color: var(--plum-hover);
+}
+.button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}

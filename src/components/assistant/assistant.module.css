@@ -1,0 +1,225 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+}
+.layout:has(> .history) {
+  grid-template-columns: 240px minmax(0, 1fr);
+}
+.history {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  align-content: start;
+  justify-items: start;
+}
+.history ul,
+.messages,
+.examples ul {
+  padding: 0;
+  list-style: none;
+}
+.history ul {
+  width: 100%;
+  border-top: 1px solid var(--line);
+}
+.history li a {
+  display: block;
+  overflow: hidden;
+  padding: 11px 0;
+  color: var(--muted);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--line);
+}
+.history li a:hover,
+.history li a[aria-current] {
+  color: var(--ink);
+}
+.history li a[aria-current] {
+  font-weight: 500;
+}
+.talk {
+  display: grid;
+  gap: 28px;
+  align-content: start;
+}
+.examples {
+  display: grid;
+  gap: 14px;
+}
+.examples ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 0 32px;
+}
+.examples li {
+  border-bottom: 1px solid var(--line);
+}
+.examples button {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 0;
+  font: inherit;
+  color: var(--plum);
+  text-align: left;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+.examples button:hover {
+  color: var(--plum-hover);
+  text-decoration: underline;
+}
+.messages {
+  display: grid;
+  gap: 36px;
+}
+.messages > li {
+  max-width: 92ch;
+  display: grid;
+  gap: 12px;
+}
+.messages h2 {
+  font-size: 1.1875rem;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.answer {
+  display: grid;
+  gap: 12px;
+  padding-left: 18px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  border-left: 3px solid var(--amber);
+}
+.answer ul {
+  display: grid;
+  gap: 6px;
+  padding-left: 20px;
+}
+.answer strong {
+  font-weight: 600;
+}
+.sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  padding-left: 21px;
+  font-size: 0.9375rem;
+  color: var(--muted);
+}
+.problem {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  color: var(--danger);
+}
+.thinking {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  color: var(--muted);
+}
+/* Три сосуда наполняются по очереди, пока готовится ответ. */
+.thinking span {
+  display: flex;
+  gap: 4px;
+}
+.thinking i {
+  width: 8px;
+  height: 20px;
+  background: linear-gradient(var(--amber), var(--amber)) bottom / 100% 25% no-repeat;
+  border: 1.5px solid var(--line-strong);
+  border-top: 0;
+  border-radius: 0 0 4px 4px;
+  animation: fill 1.4s ease-in-out infinite alternate;
+}
+.thinking i:nth-child(2) {
+  animation-delay: 0.25s;
+}
+.thinking i:nth-child(3) {
+  animation-delay: 0.5s;
+}
+@keyframes fill {
+  to {
+    background-size: 100% 85%;
+  }
+}
+/* Конец ответа не должен прятаться под полем ввода. */
+.end {
+  scroll-margin-bottom: 150px;
+}
+.composer {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  gap: 8px;
+  padding: 14px 0;
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+}
+.composer > div {
+  display: flex;
+  gap: 10px;
+  align-items: end;
+}
+.composer textarea {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  max-height: 180px;
+  padding: 11px 14px;
+  font: inherit;
+  color: var(--ink);
+  resize: none;
+  background: var(--field);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  field-sizing: content;
+}
+.composer button {
+  flex: none;
+  min-width: 48px;
+  min-height: 48px;
+}
+.composer p {
+  color: var(--danger);
+}
+.composer small {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+@media (width <= 1100px) {
+  .layout:has(> .history) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .history ul {
+    display: flex;
+    gap: 0 20px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .history li {
+    flex: none;
+    max-width: 220px;
+  }
+  .history li a {
+    border-bottom: 0;
+  }
+}
+@media (width <= 860px) {
+  .composer {
+    bottom: 64px;
+  }
+  .end {
+    scroll-margin-bottom: 214px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .thinking i {
+    animation: none;
+  }
+}

@@ -1,0 +1,16 @@
+.meta {
+  margin-top: 6px;
+  color: var(--muted);
+}
+.section {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 18px 32px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 860px) {
+  .section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

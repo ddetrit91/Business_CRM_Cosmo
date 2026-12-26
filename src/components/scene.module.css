@@ -1,0 +1,69 @@
+/* Рисунки видны только в новом виде. Цвета собраны здесь, чтобы обе темы менялись в одном месте. */
+.scene {
+  --s-ink: #26142d;
+  --s-hair: #26142d;
+  --s-plum: #6a2454;
+  --s-pale: #ffffff;
+  --s-skin: #f0c9a6;
+  --s-amber: #e39a2d;
+  --s-wood: #b8741a;
+  --s-rose: #c9789f;
+  --s-mint: #4fb396;
+  --s-floor: color-mix(in srgb, var(--s-plum) 18%, transparent);
+  display: none;
+  flex: none;
+  width: 98px;
+  height: auto;
+}
+:global(:root[data-design="new"]) .scene {
+  display: block;
+}
+:global(:root[data-theme="dark"]) .scene {
+  --s-ink: #cdb8d8;
+  --s-hair: #7a4630;
+  --s-plum: #b0628f;
+  --s-pale: #f3e4ee;
+  --s-floor: rgb(255 255 255 / 0.16);
+}
+@media (prefers-color-scheme: dark) {
+  :global(:root[data-theme="system"]) .scene {
+    --s-ink: #cdb8d8;
+    --s-hair: #7a4630;
+    --s-plum: #b0628f;
+    --s-pale: #f3e4ee;
+    --s-floor: rgb(255 255 255 / 0.16);
+  }
+}
+/* В прежнем виде обёртки как будто нет: абзац стоит там же, где стоял. */
+.empty {
+  display: contents;
+}
+:global(:root[data-design="new"]) .empty {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 36px 20px;
+  text-align: center;
+}
+:global(:root[data-design="new"]) .empty > p {
+  max-width: 52ch;
+  padding: 0;
+}
+.empty .scene {
+  width: 148px;
+}
+@media (max-width: 480px) {
+  .scene {
+    width: 76px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .drive {
+    animation: drive 700ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes drive {
+    from {
+      transform: translateX(-64px);
+    }
+  }
+}

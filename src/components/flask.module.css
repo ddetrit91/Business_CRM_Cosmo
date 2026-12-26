@@ -1,0 +1,32 @@
+.flask {
+  flex: none;
+}
+.flask rect {
+  transition: y 0.6s cubic-bezier(0.3, 0.7, 0.2, 1), height 0.6s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+.cap {
+  fill: var(--line-strong);
+}
+.glass {
+  fill: var(--line);
+}
+.available {
+  fill: var(--amber);
+}
+.low {
+  fill: var(--danger);
+}
+.reserved {
+  fill: var(--plum);
+}
+.expired {
+  fill: var(--muted);
+}
+.shine {
+  fill: #fff;
+  opacity: 0.35;
+}
+.mark {
+  stroke: var(--ink);
+  stroke-width: 1.6;
+}

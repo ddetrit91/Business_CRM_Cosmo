@@ -1,0 +1,11 @@
+.shelf {
+  display: none;
+}
+:global(:root[data-design="new"]) .shelf {
+  display: block;
+  width: min(100%, 400px);
+  height: auto;
+}
+.glass {
+  fill: #5b3a66;
+}

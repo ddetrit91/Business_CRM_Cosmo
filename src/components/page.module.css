@@ -1,0 +1,159 @@
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.heading {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.heading p,
+.muted {
+  color: var(--muted);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  color: var(--muted);
+  text-decoration: none;
+}
+.back:hover {
+  color: var(--plum);
+}
+.tabs {
+  position: relative;
+  display: flex;
+  gap: 6px 24px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: 1px solid var(--line-strong);
+}
+.tabs a {
+  flex: none;
+  padding: 10px 0;
+  color: var(--muted);
+  text-decoration: none;
+  border-bottom: 3px solid transparent;
+}
+.tabs a:hover {
+  color: var(--ink);
+}
+.tabs a[aria-current] {
+  font-weight: 500;
+  color: var(--ink);
+  border-color: var(--amber);
+}
+.filters {
+  display: grid;
+  grid-template-columns: minmax(0, 380px);
+  grid-auto-columns: minmax(130px, 210px);
+  grid-auto-flow: column;
+  gap: 16px;
+}
+.pager {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.sectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 20px;
+}
+@media (max-width: 860px) {
+  .filters {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-auto-flow: row;
+  }
+  .filters > :first-child {
+    grid-column: 1 / -1;
+  }
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  padding: 0 4px 0 16px;
+  color: var(--plum);
+  background: var(--plum-soft);
+  border-radius: 999px;
+}
+.chip a {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: inherit;
+}
+
+/* Новый вид: шапка раздела с рисунком. Цвет подсказывает группу меню. */
+:global(:root[data-design="new"]) :is(.header, .heading):has(> [data-scene]) {
+  --tone: var(--amber-soft);
+  padding: 14px 24px;
+  background: var(--tone);
+  border-radius: 22px;
+}
+:global(:root[data-design="new"]) :is(.header, .heading):has(> [data-scene="goods"]) {
+  --tone: var(--leaf-soft);
+}
+:global(:root[data-design="new"]) :is(.header, .heading):has(> [data-scene="analysis"]) {
+  --tone: var(--plum-soft);
+}
+:global(:root[data-design="new"]) :is(.header, .heading):has(> [data-scene="manage"]) {
+  --tone: var(--surface);
+}
+:global(:root[data-design="new"]) .header:has(> [data-scene]) {
+  gap: 12px 20px;
+}
+:global(:root[data-design="new"]) .header:has(> [data-scene]) > h1 {
+  margin-right: auto;
+}
+:global(:root[data-design="new"]) .heading:has(> [data-scene]) {
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 20px;
+}
+:global(:root[data-design="new"]) .heading:has(> [data-scene]) > [data-scene] {
+  grid-row: 1 / span 2;
+  align-self: center;
+}
+:global(:root[data-design="new"]) .heading:has(> [data-scene]) > h1 {
+  align-self: end;
+}
+:global(:root[data-design="new"]) :is(.header, .heading):has(> [data-scene]) > p {
+  color: var(--ink);
+}
+@media (max-width: 480px) {
+  :global(:root[data-design="new"]) :is(.header, .heading):has(> [data-scene]) {
+    padding: 12px 16px;
+  }
+}
+@media (max-width: 480px) {
+  :global(:root[data-design="new"]) .heading:has(> [data-scene]) > [data-scene] {
+    grid-row: 1;
+  }
+  :global(:root[data-design="new"]) .heading:has(> [data-scene]) > h1 {
+    align-self: center;
+  }
+  :global(:root[data-design="new"]) .heading:has(> [data-scene]) > p {
+    grid-column: 1 / -1;
+  }
+}

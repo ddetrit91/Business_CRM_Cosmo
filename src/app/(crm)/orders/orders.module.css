@@ -1,0 +1,313 @@
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 40px clamp(28px, 4vw, 60px);
+}
+.columns > div {
+  display: grid;
+  align-content: start;
+  gap: 40px;
+}
+.sums {
+  display: grid;
+  gap: 8px;
+}
+.sums div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+.sums dt {
+  color: var(--muted);
+}
+.sums dd {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.sums .grand {
+  padding: 10px 0;
+  border-block: 1px solid var(--line-strong);
+}
+.grand dt {
+  font-weight: 500;
+  color: var(--ink);
+}
+.grand dd {
+  font-family: var(--font-display), sans-serif;
+  font-size: 1.375rem;
+}
+.short,
+.columns .short {
+  color: var(--danger);
+}
+
+.money {
+  padding: 24px clamp(18px, 2.4vw, 28px);
+  background: var(--surface);
+  border-radius: 22px;
+}
+.remaining {
+  display: grid;
+}
+.remaining strong {
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(1.625rem, 3vw, 2.125rem);
+  font-weight: 500;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.remaining span {
+  color: var(--muted);
+}
+.moves {
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+.moves li {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+}
+.moves strong {
+  flex: none;
+  min-width: 84px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.moves span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.moves small,
+.block {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.moves button {
+  margin-block: -8px;
+}
+.plus {
+  color: var(--leaf);
+}
+.minus {
+  color: var(--danger);
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.online {
+  display: grid;
+  gap: 16px;
+  padding: 14px 0 14px 16px;
+  list-style: none;
+  border-left: 3px solid var(--amber);
+}
+.online small {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.online .problem {
+  color: var(--danger);
+}
+.online .buttons {
+  margin-top: 10px;
+}
+.buttons:empty {
+  display: none;
+}
+.phone {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+}
+.comment {
+  padding-left: 14px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  border-left: 3px solid var(--amber);
+}
+
+.feed {
+  display: grid;
+  padding: 0;
+  list-style: none;
+}
+.feed li {
+  position: relative;
+  padding: 0 0 20px 26px;
+}
+.feed li::before {
+  position: absolute;
+  top: 7px;
+  left: 0;
+  width: 10px;
+  height: 10px;
+  background: var(--amber);
+  border-radius: 3px;
+  content: "";
+}
+.feed li:not(:last-child)::after {
+  position: absolute;
+  top: 21px;
+  bottom: -3px;
+  left: 4px;
+  width: 2px;
+  background: var(--line-strong);
+  content: "";
+}
+.feed span,
+.feed small {
+  display: block;
+  font-size: 0.9375rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.feed small {
+  font-size: 0.875rem;
+}
+
+.effects,
+.picks {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  list-style: none;
+}
+.effects li {
+  padding-left: 14px;
+  border-left: 3px solid var(--amber);
+}
+.picks {
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.picks strong {
+  font-weight: 500;
+}
+.picks small {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.problem a {
+  margin-top: 12px;
+}
+.problem {
+  padding: 10px 14px;
+  color: var(--danger);
+  background: var(--danger-soft);
+  border-radius: 10px;
+}
+.note {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.form {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(280px, 1fr);
+  gap: 40px clamp(28px, 4vw, 56px);
+  align-items: start;
+}
+.formMain,
+.formMain section {
+  display: grid;
+  gap: 16px;
+}
+.formMain {
+  gap: 36px;
+}
+.formMain section > button {
+  justify-self: start;
+}
+.line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 110px 130px 44px;
+  gap: 12px;
+  min-width: 0;
+  align-items: start;
+  padding: 0 0 14px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+}
+.line legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.line > button {
+  margin-top: 26px;
+}
+.line > button:disabled {
+  visibility: hidden;
+}
+.lineSum {
+  padding-top: 30px;
+  font-variant-numeric: tabular-nums;
+}
+.lineSum strong {
+  font-weight: 500;
+}
+.lineSum small {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.choices button {
+  min-height: 40px;
+  padding: 6px 15px;
+  color: var(--ink);
+  background: none;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.choices button[aria-pressed="true"] {
+  color: var(--plum);
+  background: var(--plum-soft);
+  border-color: var(--plum);
+}
+.bill {
+  position: sticky;
+  top: 24px;
+  display: grid;
+  gap: 18px;
+  padding: 24px clamp(18px, 2.4vw, 28px);
+  background: var(--surface);
+  border-radius: 22px;
+}
+
+@media (max-width: 1100px) {
+  .form,
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bill {
+    position: static;
+  }
+}
+@media (max-width: 560px) {
+  .line {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px;
+  }
+  .line > div:first-of-type {
+    grid-column: 1 / -1;
+  }
+}

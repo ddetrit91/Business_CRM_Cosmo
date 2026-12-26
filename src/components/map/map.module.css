@@ -1,0 +1,63 @@
+.wrap {
+  position: relative;
+  isolation: isolate;
+}
+.map {
+  width: 100%;
+  height: clamp(280px, 52vh, 520px);
+  font-family: inherit;
+  background: var(--line);
+  border-radius: 18px;
+}
+.map[data-picking] {
+  height: 300px;
+  cursor: crosshair;
+}
+.failed {
+  position: absolute;
+  inset: auto 12px 34px;
+  z-index: 500;
+  padding: 10px 14px;
+  font-size: 0.875rem;
+  color: var(--danger);
+  background: var(--danger-soft);
+  border-radius: 10px;
+}
+/* Метка — капля янтарного стекла. */
+.mark::before {
+  position: absolute;
+  inset: 0 0 8px;
+  background: var(--amber);
+  border: 3px solid #321539;
+  border-radius: 50% 50% 50% 6px;
+  rotate: -45deg;
+  content: "";
+}
+.moving::before {
+  background: #e59acb;
+}
+.done::before {
+  background: #82d3bc;
+}
+.field {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.note {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+:global(:root[data-theme="dark"]) .map :global(.leaflet-tile-pane) {
+  filter: invert(1) hue-rotate(200deg) saturate(0.45) brightness(0.92);
+}
+@media (prefers-color-scheme: dark) {
+  :global(:root[data-theme="system"]) .map :global(.leaflet-tile-pane) {
+    filter: invert(1) hue-rotate(200deg) saturate(0.45) brightness(0.92);
+  }
+}

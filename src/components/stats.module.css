@@ -1,0 +1,63 @@
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(208px, 1fr));
+  gap: 28px clamp(20px, 3vw, 40px);
+}
+.stat {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding-left: 16px;
+  border-left: 3px solid var(--line-strong);
+}
+.stat:has(a:hover) {
+  border-color: var(--plum);
+}
+.stat[data-tone="warn"] {
+  border-color: var(--amber);
+}
+.stat dt {
+  font-size: 0.9375rem;
+  color: var(--muted);
+}
+.stat dt a {
+  color: inherit;
+  text-decoration: none;
+}
+/* Нажимать можно на весь показатель. */
+.stat dt a::after {
+  position: absolute;
+  inset: -6px;
+  content: "";
+}
+.stat dt a:hover {
+  color: var(--plum);
+}
+.stat dd {
+  font-family: var(--font-display), sans-serif;
+  font-size: 1.375rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.change {
+  display: block;
+  font-family: var(--font-text), sans-serif;
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+.change strong {
+  font-weight: 500;
+  color: var(--ink);
+}
+.bar {
+  display: block;
+  width: 100%;
+  min-width: 80px;
+  max-width: 180px;
+  height: 6px;
+  margin-top: 6px;
+  background: linear-gradient(90deg, var(--chart) var(--share), var(--line) 0);
+  border-radius: 0 3px 3px 0;
+}

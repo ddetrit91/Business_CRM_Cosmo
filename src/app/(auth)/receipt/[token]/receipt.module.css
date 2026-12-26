@@ -1,0 +1,112 @@
+.page {
+  display: grid;
+  align-content: center;
+  gap: 20px;
+  width: min(520px, 100%);
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 32px 20px;
+}
+.receipt {
+  display: grid;
+  gap: 18px;
+  padding: 28px 26px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+}
+.receipt header {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font-family: var(--font-display), sans-serif;
+}
+.receipt h1 {
+  font-size: 1.75rem;
+}
+.receipt h2 {
+  font-size: 1.0625rem;
+}
+.receipt dl,
+.receipt ul {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.receipt dl > div,
+.receipt li {
+  display: flex;
+  gap: 20px;
+  justify-content: space-between;
+}
+.receipt dt {
+  color: var(--muted);
+}
+.receipt dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.receipt dd,
+.receipt li > span:last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.receipt li > span:last-child {
+  white-space: nowrap;
+}
+.receipt small {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.receipt ul,
+.receipt ul + dl {
+  padding-top: 14px;
+  border-top: 1px dashed var(--line-strong);
+}
+.receipt .paid {
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+.receipt .paid dt {
+  color: inherit;
+}
+.reversed {
+  padding: 10px 14px;
+  color: var(--danger);
+  background: var(--danger-soft);
+  border-radius: 10px;
+}
+.note {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+/* На бумаге и в PDF чек всегда чёрный по белому, какая бы тема ни стояла. */
+@media print {
+  .page {
+    --surface: #fff;
+    --ink: #111;
+    --muted: #555;
+    --line: #ccc;
+    --line-strong: #999;
+    min-height: 0;
+    padding: 0;
+    color: #111;
+  }
+  :global(body):has(.receipt) {
+    background: #fff;
+  }
+  .receipt {
+    border: 0;
+  }
+  .buttons {
+    display: none;
+  }
+}

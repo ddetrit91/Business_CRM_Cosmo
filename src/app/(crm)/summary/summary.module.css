@@ -1,0 +1,80 @@
+.lead {
+  display: grid;
+  gap: 22px;
+}
+.lead h2 {
+  margin-bottom: -16px;
+  font-family: var(--font-text), sans-serif;
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+.revenue {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+}
+.revenue > a {
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(2rem, 1.4rem + 2.6vw, 3.25rem);
+  font-weight: 500;
+  line-height: 1.1;
+  color: var(--ink);
+  text-decoration: none;
+}
+.revenue > a:hover,
+.rows a:hover {
+  color: var(--plum);
+}
+.columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 40px clamp(32px, 5vw, 72px);
+}
+.block {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 16px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.block > a {
+  width: fit-content;
+}
+.rows {
+  padding: 0;
+  list-style: none;
+}
+.rows a {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--line);
+}
+.rows span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rows small {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.rows strong {
+  flex: none;
+  max-width: 50%;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+@media (max-width: 860px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

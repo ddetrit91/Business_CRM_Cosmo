@@ -1,0 +1,22 @@
+.accept {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  min-width: 0;
+  padding: 0 0 16px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+}
+.accept legend {
+  padding: 0 0 10px;
+  font-weight: 500;
+}
+.accept legend small {
+  font-weight: 400;
+  color: var(--muted);
+}
+.refund {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}

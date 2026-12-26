@@ -1,0 +1,131 @@
+.chart {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.chart figcaption {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.plot {
+  position: relative;
+  height: 220px;
+  margin: 8px 0 26px 64px;
+  border-bottom: 1px solid var(--line-strong);
+}
+.tick {
+  position: absolute;
+  right: 0;
+  left: 0;
+  /* Без высоты: иначе линия стояла бы выше своего значения на строку подписи. */
+  height: 0;
+  border-top: 1px solid var(--line);
+  font-size: 0.8125rem;
+  line-height: 0;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  text-indent: -64px;
+  white-space: nowrap;
+}
+.plot ol {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  padding: 0;
+  list-style: none;
+}
+.plot li {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.plot li > a {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.plot li > a:hover {
+  background: linear-gradient(0deg, var(--line), transparent);
+}
+.column {
+  width: min(24px, calc(100% - 2px));
+  height: var(--height);
+  min-height: 2px;
+  background: var(--chart);
+  border-radius: 4px 4px 0 0;
+}
+.column[data-empty="true"] {
+  visibility: hidden;
+}
+.plot li > small {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  font-size: 0.8125rem;
+  color: var(--muted);
+  white-space: nowrap;
+  transform: translateX(-50%);
+  font-variant-numeric: tabular-nums;
+}
+.tip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  z-index: 3;
+  display: none;
+  padding: 8px 12px;
+  font-size: 0.875rem;
+  color: var(--on-glass-muted);
+  white-space: nowrap;
+  background: var(--glass);
+  border-radius: 10px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.tip strong {
+  display: block;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--on-glass);
+}
+.plot a:hover .tip,
+.plot a:focus-visible .tip {
+  display: block;
+}
+[data-side="left"] .tip {
+  left: 0;
+  transform: none;
+}
+[data-side="right"] .tip {
+  right: 0;
+  left: auto;
+  transform: none;
+}
+.chart summary {
+  width: fit-content;
+  min-height: 44px;
+  align-content: center;
+  color: var(--muted);
+  cursor: pointer;
+}
+.chart summary:hover {
+  color: var(--plum);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .column {
+    transform-origin: bottom;
+    animation: fill 520ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  @keyframes fill {
+    from {
+      transform: scaleY(0);
+    }
+  }
+}
+@media (max-width: 560px) {
+  .plot {
+    height: 170px;
+  }
+}

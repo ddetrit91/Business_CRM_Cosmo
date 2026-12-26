@@ -1,0 +1,36 @@
+.totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 20px 28px;
+  padding: 0;
+  list-style: none;
+}
+.totals a {
+  display: grid;
+  align-content: end;
+  height: 100%;
+  color: var(--ink);
+  text-decoration: none;
+}
+.totals span {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.totals strong {
+  font-family: var(--font-display), sans-serif;
+  font-size: 1.5rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.totals a:hover strong {
+  color: var(--plum);
+}
+.totals .alert strong {
+  color: var(--danger);
+}
+.plus {
+  color: var(--leaf);
+}
+.minus {
+  color: var(--danger);
+}

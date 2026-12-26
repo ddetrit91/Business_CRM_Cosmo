@@ -1,0 +1,101 @@
+.field {
+  display: grid;
+  gap: 6px;
+}
+.field label {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.control {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 14px;
+  color: var(--ink);
+  background: var(--field);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  transition: border-color 0.15s;
+}
+.control:hover {
+  border-color: var(--muted);
+}
+.control[aria-invalid] {
+  border-color: var(--danger);
+}
+textarea.control {
+  resize: vertical;
+}
+.check {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 12px;
+}
+.check input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--plum);
+}
+.check label {
+  min-height: 44px;
+  align-content: center;
+}
+.check .hint {
+  grid-column: 2;
+}
+select.control {
+  appearance: none;
+  padding-right: 38px;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(-45deg, transparent 50%, currentColor 50%);
+  background-position: right 19px center, right 14px center;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+select.control option {
+  color: var(--ink);
+  background: var(--surface);
+}
+.hint,
+.error {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.error {
+  color: var(--danger);
+}
+.withAction {
+  display: flex;
+  gap: 8px;
+}
+.password {
+  position: relative;
+  flex: 1;
+}
+.password .control {
+  padding-right: 48px;
+}
+.eye {
+  position: absolute;
+  inset: 0 2px 0 auto;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.eye:hover {
+  color: var(--ink);
+}
+.formErrorSlot:empty {
+  display: none;
+}
+.formError {
+  padding: 10px 14px;
+  font-size: 0.9375rem;
+  color: var(--danger);
+  background: var(--danger-soft);
+  border-radius: 10px;
+}
